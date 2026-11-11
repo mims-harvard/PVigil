@@ -1,0 +1,399 @@
+# The nine query actions of PVigil, as verl tools.
+#
+# Record identifiers are stable and derived from the source, not per-call
+# counters. This matters for the reward: the validity check asks whether an
+# attached identifier was returned earlier in the same episode, and per-call
+# counters collide across turns, so a step could appear to cite a record that a
+# later query happened to label with the same number. Each result also carries
+# structured_evidence JSON for the reward and the evaluation.
+# Each tool queries ONE focused evidence source.
+# search_* = retrieval (semantic search, multiple results)
+# lookup_* = exact query (dictionary lookup, single result)
+
+tools:
+  # ═══════════════════════════════════════════════════════════════════
+  # GUIDELINES (regulatory + clinical)
+  # ═══════════════════════════════════════════════════════════════════
+
+  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+    config:
+      type: native
+      server_url: "http://localhost:8010"
+      timeout: 600
+      top_k_guideline: 8
+      top_k_sections: 3
+    tool_schema:
+      type: function
+      function:
+        name: "search_pv_guideline"
+        description: |
+          Search pharmacovigilance (PV) regulatory guidelines and standards.
+
+          WHEN TO USE:
+          - You need causality assessment criteria (WHO-UMC scale, Naranjo algorithm)
+          - You need seriousness or expectedness definitions (ICH E2A)
+          - You need expedited reporting rules and timelines (ICH E2D, 15-day rule)
+          - You need RUCAM/DILI scoring criteria
+          - You need signal detection methodology
+          - You need MedDRA coding principles
+
+          COVERS: ICH E2A/E2B/E2C/E2D/E2E, CIOMS I-X, GVP modules,
+          WHO-UMC causality system, EMA/FDA PV regulations.
+
+          DO NOT USE FOR: clinical disease management (use search_clinical_guideline),
+          drug label information (use search_drug_label).
+
+          COMPLEMENTARY ROLE: Pair with a case-relevant factual source so the rule and
+          the case facts are both grounded. Cite the sections a reasoning statement uses.
+          OUTPUT: Returns stable [G_...] guideline-section ref_ids with full text.
+        parameters:
+          type: object
+          properties:
+            query:
+              type: string
+              description: "Describe what PV regulatory information you need. Example: 'WHO-UMC causality assessment criteria for drug-adverse event relationship' or 'ICH E2A definition of serious adverse event'."
+            region:
+              type: string
+              enum: ["US", "EU", "UK", "GLOBAL"]
+              description: "Optional jurisdiction filter. Pass the case's jurisdiction when known (US/FDA/FAERS → 'US'; EU/EMA/EudraVigilance → 'EU'; UK/NHS/MHRA → 'UK'). Passing a specific region does NOT exclude global standards: ICH / WHO / CIOMS guidelines are ALWAYS included alongside the local results because global standards apply universally. Use 'GLOBAL' (or omit) only for jurisdiction-neutral questions. Honor any 'Jurisdiction:' line in the case prompt."
+          required:
+            - query
+
+  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+    config:
+      type: native
+      server_url: "http://localhost:8010"
+      timeout: 600
+      top_k_guideline: 8
+      top_k_sections: 3
+    tool_schema:
+      type: function
+      function:
+        name: "search_clinical_guideline"
+        description: |
+          Search clinical practice guidelines for disease management and treatment.
+
+          WHEN TO USE:
+          - You need to understand a disease's natural history (to rule out confounders)
+          - You need to check if an adverse event could be explained by the patient's
+            underlying condition rather than the drug
+          - You need treatment standards for a specific disease
+          - You need differential diagnosis information
+
+          COVERS: NICE, NCCN, KDIGO, ESMO, APA, WHO treatment guidelines,
+          disease-specific management protocols.
+
+          DO NOT USE FOR: PV regulatory criteria (use search_pv_guideline),
+          drug-specific safety data (use search_drug_label or search_drug_adverse_effects).
+
+          COMPLEMENTARY ROLE: Use whenever the underlying disease could plausibly explain
+          the event; ruling it out is part of the assessment. Cite the sections you use.
+          OUTPUT: Returns stable [G_...] clinical-guideline ref_ids with full text.
+        parameters:
+          type: object
+          properties:
+            query:
+              type: string
+              description: "Describe what clinical information you need. Example: 'diabetes mellitus natural history hepatic complications' or 'NICE guideline for rheumatoid arthritis first-line treatment'."
+            region:
+              type: string
+              enum: ["US", "EU", "UK", "GLOBAL"]
+              description: "Optional jurisdiction filter. Clinical practice varies by region (NICE is UK-specific, NCCN is US-specific, ESMO is EU-leaning). Pass 'UK' for NHS/NICE cases, 'US' for FDA/NCCN cases, 'EU' for EMA/ESMO cases. A specific region does NOT exclude global guidance: WHO and other international clinical standards are ALWAYS returned alongside local results. Use 'GLOBAL' (or omit) for jurisdiction-neutral questions. Honor any 'Jurisdiction:' line in the case prompt."
+          required:
+            - query
+
+  # ═══════════════════════════════════════════════════════════════════
+  # DRUG INFORMATION (label + pharmacology)
+  # ═══════════════════════════════════════════════════════════════════
+
+  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+    config:
+      type: native
+      server_url: "http://localhost:8010"
+      timeout: 600
+      top_k_guideline: 8
+      label_timeout: 30
+      default_label_sections:
+        - adverse_reactions
+        - drug_interactions
+        - contraindications
+    tool_schema:
+      type: function
+      function:
+        name: "search_drug_label"
+        description: |
+          Search the official FDA USPI or EMA SmPC drug prescribing information.
+          This is the Reference Safety Information (RSI) used for expectedness assessment.
+
+          WHEN TO USE:
+          - You need to check if an adverse event is LISTED in the drug label (expectedness)
+          - You need drug interaction warnings from the official label
+          - You need contraindications or boxed warnings
+          - You need pregnancy/pediatric/geriatric safety information
+          - You need the official indications for the drug
+
+          DO NOT USE FOR: known drug-AE associations beyond the label (use search_drug_adverse_effects),
+          pharmacokinetic data (use lookup_drug_pharmacology).
+
+          COMPLEMENTARY ROLE: This is authoritative for listedness, but it does not
+          replace a separate source for mechanism, causality criteria, or signals.
+          OUTPUT: Returns stable [L_...] label ref_ids for the requested section.
+          Use generic/INN drug names (e.g., 'metformin' not 'Glucophage').
+        parameters:
+          type: object
+          properties:
+            drug:
+              type: string
+              description: "Drug generic/INN name. Example: 'warfarin', 'ibuprofen', 'metformin'."
+            section:
+              type: string
+              enum:
+                - adverse_reactions
+                - drug_interactions
+                - contraindications
+                - warnings_and_precautions
+                - warnings
+                - boxed_warning
+                - pregnancy
+                - pediatric
+                - geriatric
+                - indications_and_usage
+              description: "Which label section to retrieve. Default: adverse_reactions. Choose the section most relevant to your question."
+          required:
+            - drug
+
+  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+    config:
+      type: native
+      server_url: "http://localhost:8010"
+      timeout: 600
+      label_timeout: 30
+    tool_schema:
+      type: function
+      function:
+        name: "lookup_drug_pharmacology"
+        description: |
+          Look up drug pharmacology information: mechanism of action, pharmacokinetics
+          (half-life, absorption, metabolism, elimination), and pharmacodynamics.
+
+          WHEN TO USE:
+          - You need to assess temporal plausibility (is the time between drug
+            exposure and adverse event onset consistent with the drug's half-life?)
+          - You need to understand the drug's mechanism of action for pharmacological
+            plausibility assessment
+          - You need to evaluate dose-response relationships
+
+          DO NOT USE FOR: checking if an AE is listed in the label (use search_drug_label),
+          PV regulatory criteria (use search_pv_guideline).
+
+          COMPLEMENTARY ROLE: Call whenever mechanism, timing, or dose plausibility is part
+          of the assessment; cite the returned facts in their own reasoning point.
+          OUTPUT: Returns stable [L_...] clinical-pharmacology and [K_...] mechanism refs.
+        parameters:
+          type: object
+          properties:
+            drug:
+              type: string
+              description: "Drug generic/INN name. Example: 'ibuprofen', 'metformin'."
+          required:
+            - drug
+
+  # ═══════════════════════════════════════════════════════════════════
+  # SAFETY KNOWLEDGE (Knowledge Graph)
+  # ═══════════════════════════════════════════════════════════════════
+
+  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+    config:
+      type: native
+      server_url: "http://localhost:8010"
+      timeout: 600
+      max_subgraph_nodes: 120
+      max_subgraph_edges: 80
+    tool_schema:
+      type: function
+      function:
+        name: "search_drug_adverse_effects"
+        description: |
+          Search known drug-adverse effect associations from the biomedical knowledge
+          graph (PVAtlas). Returns the drug's known safety profile with ADR relationships.
+
+          WHEN TO USE:
+          - You need to check if a drug-adverse event association is PREVIOUSLY KNOWN
+          - You need to support causality assessment with prior knowledge
+          - You need to compare the reported AE against known ADRs for the drug
+
+          DO NOT USE FOR: checking the official drug label (use search_drug_label),
+          drug-drug interactions (use search_drug_interactions),
+          FAERS reporting data (use search_faers_signal).
+
+          COMPLEMENTARY ROLE: Establishes prior association beyond official listedness;
+          pair with label, guideline, or case-specific evidence when relevant.
+          OUTPUT: Stable KG entity refs [K_...] for the drug and known adverse effects, plus
+          the relations between them as [K-edge] lines you reason from and cite:
+            [K1] (kg) | IBUPROFEN
+            [K-edge] (kg) | IBUPROFEN --[has_adverse_effect]--> Gastrointestinal hemorrhage
+        parameters:
+          type: object
+          properties:
+            drug:
+              type: string
+              description: "Drug name to look up known adverse effects. Example: 'ibuprofen', 'metformin'."
+          required:
+            - drug
+
+  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+    config:
+      type: native
+      server_url: "http://localhost:8010"
+      timeout: 600
+      max_subgraph_nodes: 120
+      max_subgraph_edges: 80
+    tool_schema:
+      type: function
+      function:
+        name: "search_drug_interactions"
+        description: |
+          Search drug-drug interactions from the knowledge graph and drug labels.
+
+          WHEN TO USE:
+          - The patient is taking MULTIPLE drugs and you need to check if they interact
+          - You need to assess if a drug interaction could EXPLAIN the adverse event
+          - You need to identify potential pharmacokinetic or pharmacodynamic interactions
+
+          DO NOT USE FOR: single drug adverse effects (use search_drug_adverse_effects),
+          drug label warnings (use search_drug_label with section='drug_interactions').
+
+          COMPLEMENTARY ROLE: Whenever the case lists more than one drug, an interaction is
+          a competing explanation that must be checked rather than assumed away.
+          OUTPUT: Stable KG refs [K_...] for drugs and interaction relations, plus label refs,
+          [K-edge] lines, plus [L1] drug-label interaction section if available:
+            [K1] (kg) | WARFARIN   [K2] (kg) | IBUPROFEN
+            [K-edge] (kg) | IBUPROFEN --[synergistic interaction]--> WARFARIN
+        parameters:
+          type: object
+          properties:
+            drug:
+              type: string
+              description: "Primary drug name. Example: 'warfarin'."
+            concomitant_drug:
+              type: string
+              description: "The other drug to check interaction with. Example: 'ibuprofen'. Optional — if omitted, returns all known interactions."
+          required:
+            - drug
+
+  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+    config:
+      type: native
+      server_url: "http://localhost:8010"
+      timeout: 600
+      max_subgraph_nodes: 120
+      max_subgraph_edges: 80
+    tool_schema:
+      type: function
+      function:
+        name: "search_drug_class_safety"
+        description: |
+          Search the safety profile of the drug's entire pharmacological class.
+          Finds other drugs in the same class and checks if they share similar
+          adverse effects (class effect analysis).
+
+          WHEN TO USE:
+          - You need to assess PHARMACOLOGICAL PLAUSIBILITY in causality assessment
+          - You want to know: "Do other drugs in the same class also cause this AE?"
+          - If YES → supports a causal relationship (class effect)
+          - If NO → the AE may be idiosyncratic to this specific drug
+
+          DO NOT USE FOR: individual drug AEs (use search_drug_adverse_effects),
+          specific drug-drug interactions (use search_drug_interactions).
+
+          COMPLEMENTARY ROLE: A class effect is direct evidence for pharmacological
+          plausibility; use it alongside drug-specific evidence, not only when that is absent.
+          OUTPUT: Stable KG refs [K_...] for the drug and same-class drugs, with shared-adverse-
+          effect relations as [K-edge] lines (class-effect evidence). Cite the [K#] nodes:
+            [K-edge] (kg) | IBUPROFEN --[same_class_as]--> NAPROXEN
+        parameters:
+          type: object
+          properties:
+            drug:
+              type: string
+              description: "Drug name to analyze class safety. Example: 'ibuprofen' (will search NSAID class)."
+          required:
+            - drug
+
+  # ═══════════════════════════════════════════════════════════════════
+  # SIGNAL DETECTION & MEDICAL CODING
+  # ═══════════════════════════════════════════════════════════════════
+
+  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+    config:
+      type: native
+      server_url: "http://localhost:8010"
+      timeout: 600
+    tool_schema:
+      type: function
+      function:
+        name: "search_faers_signal"
+        description: |
+          Search the FDA FAERS (Adverse Event Reporting System) database for
+          safety signal data including case counts and top reported reactions.
+
+          WHEN TO USE:
+          - You need to check if a drug-event combination has been REPORTED BEFORE
+          - You need signal detection or signal prioritization data
+          - You need to know the most frequently reported adverse reactions for a drug
+
+          DO NOT USE FOR: checking drug labels (use search_drug_label),
+          known drug-AE associations (use search_drug_adverse_effects),
+          PV regulatory criteria (use search_pv_guideline).
+
+          COMPLEMENTARY ROLE: Reporting frequency is genuine evidence for signal questions.
+          Weigh it as hypothesis-generating rather than as proof of causality or listedness.
+          OUTPUT: Returns a stable [F_...] ref with reactions, counts, and signal statistics.
+          Example: Drug: warfarin | Top reactions: haemorrhage (n=15234), INR increased (n=8921)
+        parameters:
+          type: object
+          properties:
+            drug:
+              type: string
+              description: "Drug name for FAERS query. Example: 'warfarin', 'ibuprofen'."
+            event:
+              type: string
+              description: "Specific adverse event to check (MedDRA preferred term). Optional. Example: 'gastrointestinal haemorrhage'."
+          required:
+            - drug
+
+  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+    config:
+      type: native
+      server_url: "http://localhost:8010"
+      timeout: 600
+    tool_schema:
+      type: function
+      function:
+        name: "lookup_meddra_code"
+        description: |
+          Look up the MedDRA (Medical Dictionary for Regulatory Activities) coding
+          hierarchy for an adverse event term.
+
+          WHEN TO USE:
+          - You need to CODE an adverse event using MedDRA terminology
+          - You need to verify the correct Preferred Term (PT) for an AE
+          - You need to know the SOC (System Organ Class) for classification
+          - You need the full hierarchy: PT → HLT → HLGT → SOC
+
+          DO NOT USE FOR: drug safety data (use search_drug_adverse_effects),
+          drug labels (use search_drug_label).
+
+          COMPLEMENTARY ROLE: Use whenever the event term must be named precisely — the
+          correct PT and its SOC frequently decide coding, seriousness and expectedness.
+          OUTPUT: Returns a stable [M_...] ref with the MedDRA hierarchy.
+          Example: PT: Hepatic failure | HLT: Hepatic failure and associated disorders |
+                   HLGT: Hepatobiliary investigations | SOC: Hepatobiliary disorders
+        parameters:
+          type: object
+          properties:
+            term:
+              type: string
+              description: "Adverse event term to code. Query the reported verbatim term exactly as written in the case first (e.g. 'blood pressure increased', not 'blood pressure abnormal'); look up a candidate synonym as a second call only if the verbatim term returns nothing. Example: 'hepatic failure', 'nausea', 'rash'."
+          required:
+            - term

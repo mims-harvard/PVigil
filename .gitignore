@@ -1,0 +1,120 @@
+# =====================================================================
+#  PVigil — code only. No data, no credentials, no model weights.
+#  This file is deliberately aggressive: the working tree this code was
+#  extracted from holds ~8.1M JSON cache files and >500 GB of artefacts
+#  sitting directly beside these scripts. Default to ignoring.
+#  Need to commit a genuine config file that matches a rule below?
+#  Use:  git add -f <path>   and say why in the commit message.
+# =====================================================================
+
+# ── credentials — never commit ───────────────────────────────────────
+.env
+.env.*
+!.env.template
+*.env
+.azure_judge_creds.json
+*creds*.json
+*credential*
+*secret*
+*token*.json
+*.pem
+*.key
+*.p12
+id_rsa*
+.netrc
+.aws/
+.ssh/
+
+# ── data ─────────────────────────────────────────────────────────────
+*.json
+*.jsonl
+*.csv
+*.tsv
+*.parquet
+*.arrow
+*.feather
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.gpickle
+*.h5
+*.hdf5
+*.db
+*.sqlite
+*.sqlite3
+*.faiss
+*.index
+*.bin
+*.zip
+*.tar
+*.tar.gz
+*.gz
+
+# ── model weights / checkpoints ──────────────────────────────────────
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+checkpoints/
+merged_models/
+*_hf/
+init_model/
+base_ckpt/
+adapter_model*
+
+# ── run artefacts ────────────────────────────────────────────────────
+*.log
+*.out
+*.err
+slurm-*.out
+slurm-*.err
+wandb/
+wandb_*/
+tensorboard_log/
+outputs/
+ray_tmp/
+.api_cache/
+judge_audit_*/
+env_backup_*/
+rollout_dumps/
+val_dumps/
+*_results/
+*_results_*/
+
+# ── vendored / third-party (install separately, see README) ──────────
+verl/
+node_modules/
+
+# ── backups & scratch ────────────────────────────────────────────────
+*.bak
+*.bak_*
+*.bak-*
+*.orig
+*.rej
+*.broken
+*.legacy_bug
+_deprecated_*/
+_stale_*/
+_tmp_*/
+
+# ── python ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+
+# ── not part of this release ─────────────────────────────────────────
+# This version does not co-evolve the agent with its environment, so the
+# environment-side harness is not published here. Neither is the raw
+# experiment tree: it is named after the runs that produced it and it does
+# not run outside one cluster.
+research/
+demo/
+
+# local-only denylist for tools/check_release.sh
+tools/legacy_names.txt

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How PVigil is trained</title>
+<meta name="description" content="PVigil is an AI agent trained in a global drug safety environment that assesses case safety reports from around the world, with each step open to review by a safety expert.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg width='26' height='28' viewBox='-13 -15 30 32' aria-hidden='true'%3E%3Cpath d='M0 -13 L11 -9 L11 1 Q11 9 0 14 Q-11 9 -11 1 L-11 -9 Z' fill='%23FFFFFF' stroke='%232E5E7E' stroke-width='1.2' stroke-linejoin='round'%3E%3C/path%3E%3Cpath d='M-8 1 L-4.5 1 L-2.5 -5 L0.5 5 L2.5 -1 L7.5 -1' fill='none' stroke='%232E5E7E' stroke-width='0.95' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3Ccircle cx='10.5' cy='10.5' r='5.2' fill='%23FFFFFF' stroke='%232E5E7E' stroke-width='0.85'%3E%3C/circle%3E%3Cpath d='M8 10.6 L9.9 12.4 L13.1 8.5' fill='none' stroke='%23C2607E' stroke-width='1.05' stroke-linecap='round' stroke-linejoin='round'%3E%3C/path%3E%3C/svg%3E">
+
+<style>
+body{margin:0;font-family:Arial, Helvetica, sans-serif;color:#1A2430;background:#FFFFFF}
+a{color:#2E5E7E}a:hover{color:#1F4E6E}
+button{font-family:inherit}
+@keyframes pvglow{0%{box-shadow:0 0 0 0 rgba(203,120,147,0.6)}100%{box-shadow:0 0 0 22px rgba(203,120,147,0)}}
+.pv-glow{animation:pvglow 1s ease-out 1}
+.pv-calm{animation:none}
+@media (prefers-reduced-motion: reduce){.pv-glow{animation:none}}
+</style>
+
+<style>
+.pvnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid #E1E7ED;font-family:Arial,Helvetica,sans-serif}
+.pvnav-in{max-width:1200px;margin:0 auto;box-sizing:border-box;padding:12px 32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+.pvnav a{text-decoration:none}
+.pvnav-brand{display:inline-flex;align-items:center;gap:8px;font-size:20px;font-weight:bold;color:#1F4E6E}
+.pvnav-links{display:flex;flex-wrap:wrap;gap:6px}
+.pvnav-links a{padding:8px 14px;border-radius:999px;font-size:15px;color:#1A2430}
+.pvnav-links a:hover{background:#F1F4F7}
+.pvnav-links a[aria-current="page"]{background:#1A2430;color:#FFFFFF;font-weight:bold}
+</style>
+</head>
+<body>
+<nav class="pvnav" aria-label="Site"><div class="pvnav-in"><a class="pvnav-brand" href="index.html"><svg width="26" height="28" viewBox="-13 -15 30 32" aria-hidden="true"><path d="M0 -13 L11 -9 L11 1 Q11 9 0 14 Q-11 9 -11 1 L-11 -9 Z" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="1.2" stroke-linejoin="round"></path><path d="M-8 1 L-4.5 1 L-2.5 -5 L0.5 5 L2.5 -1 L7.5 -1" fill="none" stroke="#2E5E7E" stroke-width="0.95" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="10.5" cy="10.5" r="5.2" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="0.85"></circle><path d="M8 10.6 L9.9 12.4 L13.1 8.5" fill="none" stroke="#C2607E" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"></path></svg>PVigil</a><div class="pvnav-links"><a href="index.html">Overview</a><a href="assess.html">How PVigil works</a><a href="results.html">Results</a><a href="training.html" aria-current="page">Training</a><a href="cite.html">Cite</a></div></div></nav>
+<div id="root"></div>
+<template id="tpl">
+<div id="training" style="box-sizing: border-box; padding: 56px 0 64px">
+  <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 0 32px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 10px; max-width: 820px">
+        <h1 style="margin: 0; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.12">How PVigil is trained</h1>
+        <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #33424F">PVigil starts from Qwen3-8B and uses only cases received before 2020. Supervised fine tuning teaches the format of an assessment. Reinforcement learning in PVAtlas then teaches which records to query and what to conclude from them.</p>
+      </div>
+      <button type="button" onClick="{{toggle}}" aria-label="{{toggleLabel}}" style="min-height: 44px; padding: 0 20px; font-size: 15px; font-weight: bold; background: #FFFFFF; color: #1F4E6E; border: 1.5px solid #1F4E6E; cursor: pointer">{{toggleText}}</button>
+    </div>
+
+    <section aria-label="Stage 1, supervised fine tuning" style="border: 1px solid #D5DEE6; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px">
+        <span style="font-size: 13px; font-weight: bold; color: #4A5A68">Stage 1, supervised fine tuning</span>
+        <h2 style="margin: 0; font-size: 20px; color: #1A2430">Learn the format</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #F4F6F8; border: 1px solid #D5DEE6">
+          <span style="font-size: 15px; font-weight: bold">Episodes of a larger model</span>
+          <span style="font-size: 14px; line-height: 1.45; color: #33424F">A larger model works through training cases in PVAtlas.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #F4F6F8; border: 1px solid #D5DEE6">
+          <span style="font-size: 15px; font-weight: bold">Keep the good ones</span>
+          <span style="font-size: 14px; line-height: 1.45; color: #33424F">An episode is kept only if its answer is right, it made a query, a cited record supports a step and every source identifier is real.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #F4F6F8; border: 1px solid #D5DEE6">
+          <span style="font-size: 15px; font-weight: bold">PVigil learns the turn format</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 5px">
+            <span style="font-size: 12px; padding: 4px 8px; background: #D9ECF4">Think</span>
+            <span style="font-size: 12px; padding: 4px 8px; background: #F6D9DF">Tool</span>
+            <span style="font-size: 12px; padding: 4px 8px; background: #E6DDEE">Reasoning</span>
+            <span style="font-size: 12px; padding: 4px 8px; background: #E4EDCF">Evidence</span>
+            <span style="font-size: 12px; padding: 4px 8px; background: #FBE6C9">Answer</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Stage 2, reinforcement learning" style="border: 1px solid #D5DEE6; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px">
+          <span style="font-size: 13px; font-weight: bold; color: #4A5A68">Stage 2, reinforcement learning with GRPO</span>
+          <h2 style="margin: 0; font-size: 20px; color: #1A2430">Learn from the environment</h2>
+        </div>
+        <span style="font-size: 14px; color: #4A5A68">Training step {{iter}}, {{phase}}</span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <div style="flex: 0 0 220px; display: flex; flex-direction: column; gap: 12px">
+          <div style="{{taskStyle}}">
+            <span style="font-size: 12px; font-weight: bold; color: #8E3654">One assessment task</span>
+            <span style="font-size: 13px; line-height: 1.4; color: #33424F">from a training case received before 2020</span>
+          </div>
+          <div class="{{policyClass}}" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #EEF4F8; border: 1px solid #C8D6E2">
+            <svg width="34" height="36" viewBox="-13 -15 30 32" aria-hidden="true"><path d="M0 -13 L11 -9 L11 1 Q11 9 0 14 Q-11 9 -11 1 L-11 -9 Z" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="1.2" stroke-linejoin="round"></path><path d="M-8 1 L-4.5 1 L-2.5 -5 L0.5 5 L2.5 -1 L7.5 -1" fill="none" stroke="#2E5E7E" stroke-width="0.95" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="10.5" cy="10.5" r="5.2" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="0.85"></circle><path d="M8 10.6 L9.9 12.4 L13.1 8.5" fill="none" stroke="#C2607E" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: bold">PVigil</span>
+              <span style="font-size: 12px; color: #33424F">runs 8 episodes in PVAtlas</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid #B9C3CC; background: #F7F9FB">
+            <span style="font-size: 12px; font-weight: bold; color: #33424F">Reference model</span>
+            <span style="font-size: 12px; line-height: 1.4; color: #4A5A68">the model after stage 1. A KL penalty keeps PVigil close to it, so the format is not lost.</span>
+          </div>
+          <div style="{{calloutStyle}}">{{callout}}</div>
+        </div>
+
+        <div style="flex: 999 1 640px; min-width: 0; overflow-x: auto">
+          <div style="min-width: 780px; display: flex; flex-direction: column; gap: 6px; padding-right: 22px">
+            <div style="display: grid; grid-template-columns: 74px minmax(0, 1fr) 80px 120px 170px; gap: 10px; font-size: 12px; font-weight: bold; color: #4A5A68; padding: 0 6px">
+              <span>Episode</span><span>Turns in PVAtlas</span><span>Answer</span><span>Verifiers</span><span>Reward and group mean</span>
+            </div>
+            <sc-for list="{{lanes}}" as="l" hint-placeholder-count="8">
+              <div style="{{l.rowStyle}}">
+                <span style="font-size: 13px; color: #33424F">{{l.name}}</span>
+                <div style="display: flex; align-items: center; gap: 3px; overflow: hidden">
+                  <sc-for list="{{l.tags}}" as="g" hint-placeholder-count="6">
+                    <span style="{{g.style}}">{{g.name}}</span>
+                  </sc-for>
+                </div>
+                <span style="{{l.ansStyle}}">{{l.ans}}</span>
+                <span style="{{l.verStyle}}">{{l.ver}}</span>
+                <div style="position: relative; height: 18px; background: #F1F4F7">
+                  <div style="{{l.barStyle}}"></div>
+                  <span style="{{meanStyle}}"></span>
+                  <span style="{{l.advStyle}}">{{l.adv}}</span>
+                </div>
+              </div>
+            </sc-for>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #4A5A68; padding: 4px 6px 0">
+              <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 2px; height: 14px; background: #1A2430"></span>group mean</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; background: #CB7893"></span>above the mean, made more likely</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; background: #A6C4D7"></span>below the mean, made less likely</span>
+              <span>Rewards shown are illustrative.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; border-top: 1px solid #E6EBF0; padding-top: 14px">
+        <span style="font-size: 14px; line-height: 1.5; color: #33424F"><b style="color: #1A2430">Reward.</b> A format gate, a correct answer, and a process reward from the verifiers for steps whose cited records were returned and support them, minus a small length penalty.</span>
+        <span style="font-size: 14px; line-height: 1.5; color: #33424F"><b style="color: #1A2430">Correct comes first.</b> A wrong answer always earns less than a correct one, even with well supported steps. Keeping a case open counts as correct when the records cannot decide it.</span>
+        <span style="font-size: 14px; line-height: 1.5; color: #33424F"><b style="color: #1A2430">Learning signal.</b> GRPO compares the 8 episodes of the same task. A group in which all episodes are right, or all wrong, teaches nothing, so tasks of middle difficulty are sampled most.</span>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: bold">Where the gains come from</span>
+        <span style="font-size: 15px; line-height: 1.5; color: #33424F">Most of the gain in accuracy comes from stage 1, with a further gain from stage 2.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: bold">Records behind each step</span>
+        <span style="font-size: 15px; line-height: 1.5; color: #33424F">Stage 2 raised citation support from 59.3% to 73.5%.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: bold">Verifiers stay in training</span>
+        <span style="font-size: 15px; line-height: 1.5; color: #33424F">When PVigil assesses a new case, no verifier runs. A safety expert reviews its steps.</span>
+      </div>
+    </div>
+    <span style="font-size: 13px; color: #4A5A68">Source: Methods and Extended Data Fig. 3 of the paper.</span>
+  </div>
+</div>
+</template>
+<script src="assets/runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { t: 0, it: 0, paused: false };
+  }
+  componentDidMount() {
+    var self = this, still = false;
+    try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    if (still) { this.setState({ t: 17, paused: true }); }
+    this.timer = setInterval(function () {
+      if (self.state.paused) return;
+      var t = self.state.t + 1;
+      if (t >= 22) self.setState({ t: 0, it: self.state.it + 1 }); else self.setState({ t: t });
+    }, 650);
+  }
+  componentWillUnmount() { if (this.timer) clearInterval(this.timer); }
+  renderVals() {
+    var self = this, t = this.state.t, it = this.state.it;
+    var TAGC = { Think: '#D9ECF4', Tool: '#F6D9DF', Reasoning: '#E6DDEE', Evidence: '#E4EDCF', Answer: '#FBE6C9' };
+    var LANES = [
+      { seq: ['Think', 'Tool', 'Reasoning', 'Evidence', 'Tool', 'Reasoning', 'Evidence', 'Answer'], ok: 1, v: 2 },
+      { seq: ['Think', 'Reasoning', 'Answer'], ok: 1, v: 0 },
+      { seq: ['Think', 'Tool', 'Reasoning', 'Evidence', 'Answer'], ok: 0, v: 1 },
+      { seq: ['Think', 'Tool', 'Tool', 'Reasoning', 'Evidence', 'Answer'], ok: 1, v: 1 },
+      { seq: ['Think', 'Answer'], ok: 0, v: 0 },
+      { seq: ['Think', 'Tool', 'Reasoning', 'Evidence', 'Reasoning', 'Evidence', 'Answer'], ok: 2, v: 2 },
+      { seq: ['Think', 'Tool', 'Reasoning', 'Answer'], ok: 0, v: 0 },
+      { seq: ['Think', 'Tool', 'Reasoning', 'Evidence', 'Tool', 'Reasoning', 'Evidence', 'Answer'], ok: 1, v: 2 }
+    ];
+    var lift = Math.min(it, 4) * 0.03;
+    var R = LANES.map(function (l) {
+      var base = l.ok ? 0.55 + 0.18 * l.v : 0.05 + 0.08 * l.v;
+      return Math.min(0.98, base + (l.ok ? lift : lift / 2));
+    });
+    var mean = R.reduce(function (a, b) { return a + b; }, 0) / R.length;
+    var showTags = Math.max(0, Math.min(8, t - 1));
+    var showAns = t >= 9, showVer = t >= 10, showBar = t >= 12, showMean = t >= 14, showAdv = t >= 15;
+    var lanes = LANES.map(function (l, k) {
+      var above = R[k] >= mean;
+      var nR = l.seq.filter(function (g) { return g === 'Reasoning'; }).length;
+      var tags = l.seq.map(function (g, j) {
+        var on = j < showTags;
+        return { name: g, style: 'flex-shrink: 0; font-size: 11px; padding: 3px 6px; color: #1A2430; background: ' + TAGC[g] + '; opacity: ' + (on ? 1 : 0) + '; transition: opacity 0.3s' };
+      });
+      var ans = l.ok === 1 ? 'correct' : l.ok === 2 ? 'kept open, correct' : 'wrong';
+      return { name: 'Episode ' + (k + 1), tags: tags, ans: ans,
+        ansStyle: 'font-size: 12px; line-height: 1.25; font-weight: bold; color: ' + (l.ok ? '#1F4E6E' : '#8E3654') + '; opacity: ' + (showAns ? 1 : 0) + '; transition: opacity 0.3s',
+        ver: l.v + ' of ' + nR + (nR === 1 ? ' step' : ' steps') + ' verified',
+        verStyle: 'font-size: 12px; color: #4E4070; background: #F3F0F6; border: 1px solid #C3B8D6; padding: 3px 6px; opacity: ' + (showVer ? 1 : 0) + '; transition: opacity 0.3s',
+        barStyle: 'position: absolute; left: 0; top: 0; height: 18px; width: ' + (showBar ? (R[k] * 100).toFixed(0) : 0) + '%; background: ' + (showAdv ? (above ? '#CB7893' : '#A6C4D7') : '#8FA6BE') + '; transition: width 0.7s ease, background 0.4s',
+        adv: showAdv ? (above ? '+' : '−') : '',
+        advStyle: 'position: absolute; right: -18px; top: 0; font-size: 14px; font-weight: bold; color: ' + (above ? '#8E3654' : '#4A5A68'),
+        rowStyle: 'display: grid; grid-template-columns: 74px minmax(0, 1fr) 80px 120px 170px; gap: 10px; align-items: center; padding: 6px; background: ' + (showAdv && above ? '#FDF5F8' : '#FFFFFF') + '; border: 1px solid #E6EBF0; transition: background 0.4s' };
+    });
+    var phase = t < 2 ? 'a task is drawn' : t < 9 ? '8 episodes run in PVAtlas' : t < 12 ? 'verifiers check each episode' : t < 15 ? 'rewards are compared with the group mean' : t < 19 ? 'better than average episodes are made more likely' : 'PVigil is updated';
+    var CALL = [[2, 8, 'PVigil runs the same task 8 times. Each episode can query differently and reach a different answer.'],
+      [10, 11, 'Verifiers check whether each cited record was returned and supports its step.'],
+      [14, 18, 'GRPO compares each reward with the mean of the group. Episodes above the mean are made more likely.'],
+      [19, 21, 'PVigil is updated, and the KL penalty keeps it close to the reference model.']];
+    var callout = '';
+    CALL.forEach(function (c) { if (t >= c[0] && t <= c[1]) callout = c[2]; });
+    return {
+      lanes: lanes, iter: it + 1, phase: phase, callout: callout,
+      calloutStyle: 'font-size: 14px; line-height: 1.45; font-weight: bold; color: #FFFFFF; background: #1A2430; padding: 10px 12px; opacity: ' + (callout ? 1 : 0) + '; transition: opacity 0.35s',
+      meanStyle: 'position: absolute; top: -3px; width: 2px; height: 24px; background: #1A2430; left: ' + (mean * 100).toFixed(1) + '%; opacity: ' + (showMean ? 1 : 0) + '; transition: opacity 0.3s',
+      taskStyle: 'display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: ' + (t < 2 ? '2px solid #CB7893' : '1px solid #E6C4D0') + '; background: ' + (t < 2 ? '#FBEFF3' : '#FFFFFF') + '; transition: background 0.3s',
+      policyClass: t === 19 ? 'pv-glow' : 'pv-calm',
+      toggleText: this.state.paused ? 'Play' : 'Pause',
+      toggleLabel: this.state.paused ? 'Play the animation' : 'Pause the animation',
+      toggle: function () { self.setState({ paused: !self.state.paused }); }
+    };
+  }
+}
+
+mountDC(Component, 'root', 'tpl');
+</script>
+</body>
+</html>

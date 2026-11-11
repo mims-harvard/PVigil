@@ -1,0 +1,100 @@
+# Supervised fine-tuning of Qwen3-8B on agent episodes.
+#
+# SFT teaches the turn format -- well formed queries, reasoning steps written
+# from the returned records, records attached to each step, a final answer. It
+# does not teach which records to query or what to conclude; that is RL's job.
+#
+# Episodes come from a larger teacher model run on our own servers, because the
+# case narratives cannot be sent to an external API. An episode is kept only if
+# it reached the correct answer, issued at least one query, had at least one
+# reasoning step with a record that supports it, and contained no malformed
+# identifier and none that failed to resolve in PVAtlas. These rules mirror the
+# reward, so that episodes which answered without supporting records never
+# reach SFT. See pvigil/data/filter_episodes.py.
+#
+# Two settings are load-bearing:
+#   max_length 16384      a step's reasoning plus its evidence pack does not fit
+#                         in 8k. Truncation silently removes the evidence that
+#                         the next turn cites.
+#   enable_thinking       the <think> content must survive into the dataset. A
+#                         pipeline that strips it trains a different model.
+
+defaults:
+  - _self_
+
+data:
+  train_batch_size: 128
+  micro_batch_size_per_gpu: 1
+  train_files: ${oc.env:PVIGIL_DATA_DIR}/sft_train.parquet
+  val_files: ${oc.env:PVIGIL_DATA_DIR}/sft_val.parquet
+  train_max_samples: -1
+  val_max_samples: -1
+  multiturn:
+    enable: true
+    messages_key: messages
+    tools_key: tools
+    enable_thinking_key: enable_thinking
+  max_length: 16384
+  truncation: left
+  balance_dp_token: False
+  chat_template: null
+  custom_cls:
+    path: null
+    name: null
+  ignore_input_ids_mismatch: true
+  apply_chat_template_kwargs:
+    enable_thinking: true
+
+model:
+  partial_pretrain: ${oc.env:PVIGIL_BASE_MODEL}
+  use_shm: False
+  fsdp_config:
+    model_dtype: bf16
+    wrap_policy:
+      min_num_params: 0
+    cpu_offload: False
+    offload_params: False
+  external_lib: null
+  enable_gradient_checkpointing: True
+  trust_remote_code: True
+  lora_rank: 0
+  lora_alpha: 16
+  target_modules: all-linear
+  strategy: fsdp2
+
+optim:
+  _target_: verl.workers.config.FSDPOptimizerConfig
+  optimizer: AdamW
+  optimizer_impl: torch.optim
+  lr: 1.0e-5
+  betas: [0.9, 0.95]
+  weight_decay: 0.01
+  lr_warmup_steps_ratio: 0.05
+  clip_grad: 1.0
+  lr_scheduler_type: cosine
+  min_lr_ratio: 0.0
+  total_training_steps: -1
+  lr_warmup_steps: -1
+  num_cycles: 0.5
+  override_optimizer_config: null
+
+ulysses_sequence_parallel_size: 1
+use_remove_padding: True
+
+trainer:
+  default_local_dir: ${oc.env:PVIGIL_CKPT_DIR}/sft
+  project_name: pvigil
+  experiment_name: sft_qwen3_8b
+  total_epochs: 3
+  total_training_steps: null
+  logger: ['console', 'wandb']
+  seed: 42
+  save_freq: 10
+  test_freq: 100
+  nnodes: 1
+  n_gpus_per_node: 4
+  resume_mode: disable
+  checkpoint:
+    save_contents: ["model", "optimizer", "extra"]
+    load_contents: ${trainer.checkpoint.save_contents}
+  device: cuda

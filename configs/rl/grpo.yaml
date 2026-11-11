@@ -1,0 +1,166 @@
+# GRPO over the PVigil agent loop. Qwen3-8B, 4 GPUs, n=8 rollouts per prompt.
+#
+# The agentic path is preserved: rollouts go through async_rollout_manager, so
+# every one is a real multi-turn episode against a live PVAtlas, not a single
+# forward pass. Settings that are not verl defaults, and why:
+#
+#   clip_ratio_low/high 0.2/0.28   decoupled clipping
+#   loss_agg_mode token-mean       token-level loss aggregation
+#   use_kl_loss, kl_loss_coef      a KL anchor to the SFT policy
+#   filter_groups                  drop zero-variance groups and regenerate
+defaults:
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+model:
+  name: ${oc.env:PVIGIL_SFT_CKPT}    # the SFT checkpoint, which is also the fixed
+                                     # reference policy for the KL term
+  safe_name: pvigil
+  trust_remote_code: true
+  dtype: bfloat16
+  tensor_parallel: 1
+
+data:
+  # The pool built by scripts/prepare_data.sh rl. A group whose rollouts come
+  # back all-right or all-wrong contributes nothing to the group-centred
+  # advantage; guide/data.md says how the pool is selected.
+  train_files: ${oc.env:PVIGIL_DATA_DIR}/rl_train.parquet
+  val_files: ${oc.env:PVIGIL_DATA_DIR}/rl_val.parquet
+  val_max_samples: 20000
+  val_stratify_column: task_id
+  train_batch_size: 64            # prompts per step
+  max_prompt_length: 20480
+  max_response_length: 8192
+  filter_overlong_prompts: true
+  truncation: left
+
+algorithm:
+  adv_estimator: grpo             # DAPO uses grpo-style group advantage
+  use_kl_in_reward: false
+  filter_groups:                  # DAPO dynamic sampling; requires recipe.dapo
+    enable: false                 # off: this is GRPO, which keeps zero-variance
+                                  # groups (advantage 0) instead of regenerating them
+    metric: is_correct            # filter on correctness variance, not on total reward:
+                                  # a continuous reward almost never has zero variance,
+                                  # so filtering on it would be a no-op
+    max_num_gen_batches: 10       # cap regeneration so a hard batch cannot loop forever
+
+reward_model:
+  enable: false
+  # driver-side reward, where a whole group of rollouts can be compared at once.
+  # pvgroup (not batch): the agent ships its trace under the non-colliding key
+  # "pv_extra", and pvgroup forwards verl's uid, which is the key GRPO centres
+  # over. Grouping by anything else mixes unrelated questions into one group.
+  # use_reward_loop must be false or reward_score=None routes to RewardLoopWorker, whose
+  # separate registry does not know pvgroup and which is per-rollout anyway.
+  reward_manager: pvgroup
+  use_reward_loop: false
+
+custom_reward_function:
+  path: ${oc.env:PVIGIL_ROOT}/src/pvigil/reward/verl_hook.py
+  name: compute_score
+
+actor_rollout_ref:
+  hybrid_engine: True
+  model:
+    path: ${model.name}
+    trust_remote_code: ${model.trust_remote_code}
+    use_remove_padding: true
+    enable_gradient_checkpointing: true
+  actor:
+    strategy: fsdp2
+    optim:
+      lr: 1.4e-6                   # Scaled by sqrt(2) when the batch went 32 -> 64. This is
+                                   # derived from the batch size, not copied from any published
+                                   # recipe.
+      lr_warmup_steps_ratio: 0.0
+      lr_scheduler_type: cosine
+      min_lr_ratio: 0.1
+    ppo_micro_batch_size_per_gpu: 2
+    ppo_mini_batch_size: 128       # 64 x 8 = 512 rollouts -> four updates per step
+    use_dynamic_bsz: true
+    ppo_max_token_len_per_gpu: 49152   # raise only with headroom to spare at update_actor
+    use_kl_loss: true
+    kl_loss_coef: 0.01              # The KL term does two jobs: it anchors the policy to
+                                    # the SFT reference, and it constrains the importance
+                                    # ratio, which keeps the gradient bounded. Lowering it
+                                    # to explore costs the second job as well as the first.
+                                    # A ppo_kl that stays exactly 0 means the constraint is
+                                    # not engaging at all.
+    kl_loss_type: low_var_kl
+    entropy_coeff: 0
+    clip_ratio_low: 0.2           # decoupled clipping
+    clip_ratio_high: 0.28
+    loss_agg_mode: token-mean     # DAPO token-level loss
+    fsdp_config:
+      param_offload: false
+      optimizer_offload: false
+  rollout:
+    name: sglang
+    # Log the rollout-versus-training logprob gap. With ppo_epochs=1 the
+    # importance ratio should be exactly 1, so any deviation is purely numerical
+    # difference between sampling and the training forward pass (bf16, kernels,
+    # packing). verl records training/rollout_probs_diff_{mean,max,std}. Costs
+    # one extra forward per step, about 10%.
+    calculate_log_probs: true
+    tensor_model_parallel_size: ${model.tensor_parallel}
+    gpu_memory_utilization: 0.55
+    n: 8                          # rollouts per prompt. Larger n leaves fewer groups with
+                                  # zero variance, at a proportional cost in rollout compute.
+    temperature: 1.0
+    prompt_length: 20480
+    response_length: 8192
+    log_prob_micro_batch_size_per_gpu: 4
+    max_num_batched_tokens: 24576
+    max_num_seqs: 24
+    free_cache_engine: true
+    agent:
+      _target_: verl.workers.config.AgentLoopConfig
+      num_workers: 32   # Must DIVIDE train_batch_size * rollout.n: prompts.chunk()
+                        # asserts len % chunks == 0, and a value that does not divide
+                        # it fails on the first generate_sequences. Set it near
+                        # rollout.max_num_seqs, so generation stays busy without
+                        # raising KV-cache memory.
+      default_agent_loop: pvigil
+      agent_loop_config_path: ${oc.env:PVIGIL_ROOT}/configs/agent_loops.yaml
+      custom_async_server:
+        _target_: verl.workers.config.CustomAsyncServerConfig
+        path: null
+        name: null
+    multi_turn:
+      tool_config_path: ${oc.env:PVIGIL_ROOT}/configs/tools.yaml
+      format: hermes
+      max_assistant_turns: 16
+      max_tool_response_length: 6000
+  ref:
+    strategy: fsdp2
+    fsdp_config:
+      param_offload: true
+    log_prob_micro_batch_size_per_gpu: 4
+
+trainer:
+  n_gpus_per_node: 4
+  nnodes: 1
+  save_freq: 5
+  test_freq: 20           # Full-benchmark evaluation is expensive. Every 20 steps gives
+                          # roughly seven points over a two-day run, enough to see a trend
+                          # without spending most of the wall clock on evaluation.
+  total_epochs: 2                 # This fixes how many times each task is visited, independently
+                                  # of wall clock: 2,700 tasks at batch 64 is about 42 steps per
+                                  # epoch. Two epochs means each task is seen twice. Raising it
+                                  # costs wall clock linearly -- at roughly 10 minutes per step,
+                                  # six epochs is about 253 steps, or 44 hours.
+  max_actor_ckpt_to_keep: 8      # Bound the disk. Unset means keep every checkpoint: a 60-70
+  max_critic_ckpt_to_keep: 8     # step run saving every 5 steps is ~13 checkpoints of ~118G,
+                                 # about 1.5T, which is enough to fill a shared quota and end
+                                 # the run with a write failure rather than an error. Eight
+                                 # keeps ~950G of recent history; copy out the checkpoint
+                                 # validation picks before it rotates away.
+  logger: wandb
+  project_name: pvigil
+  experiment_name: pvigil_grpo
+  resume_mode: auto
+  val_before_train: true
+
+judge:
+  enabled: false

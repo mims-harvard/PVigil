@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pvigil"
+version = "0.1.0"
+description = "An evidence-grounded agent for pharmacovigilance assessment"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+# Deliberately small. The agent, the reward and the tools need only these; the
+# training stack (verl, torch, ray, sglang/vllm) is an extra because it pins
+# hard and because inference-only users should not have to install it.
+dependencies = [
+    "httpx>=0.24",
+    "requests>=2.28",
+    "pyyaml>=6.0",
+    "openai>=1.30",
+]
+
+[project.scripts]
+pvigil = "pvigil.__main__:main"
+
+[project.optional-dependencies]
+train = ["verl>=0.5", "torch>=2.4", "ray>=2.30", "transformers>=4.45",
+         "omegaconf>=2.3", "pandas>=2.0", "pyarrow>=14.0", "numpy>=1.24"]
+eval  = ["openai>=1.30", "pandas>=2.0", "tqdm>=4.65"]
+dev   = ["pytest>=7.4", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pvigil = ["py.typed", "agent/system_prompt.txt"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]

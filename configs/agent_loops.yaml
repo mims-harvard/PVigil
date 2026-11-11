@@ -1,0 +1,8 @@
+# verl agent-loop registry.
+#
+# `pvigil` is the loop used for every RL run reported in the paper. The name
+# is historical and does not match the class version — the config field
+# actor_rollout_ref.rollout.agent.default_agent_loop refers to this name, so it is
+# kept as-is rather than renamed, to stay compatible with existing run configs.
+- name: pvigil
+  _target_: pvigil.agent.loop.PVigilAgentLoop
