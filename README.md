@@ -126,66 +126,6 @@ pvigil --model <ckpt> --case case.txt --case-date 2021-03-04 \
 pvigil --model <ckpt> --json "..."      # the whole result, including the trace
 ```
 
-## API reference
-
-### `PVigil(model, base_url=None, atlas_url=None, ...)`
-
-| argument | default | |
-|---|---|---|
-| `model` | required | the model name as the serving endpoint knows it |
-| `base_url` | `PVIGIL_API_BASE`, else `http://localhost:30000/v1` | an OpenAI-compatible endpoint serving that model |
-| `atlas_url` | `PVATLAS_BASE_URL` | a running PVAtlas; **required**, and an error rather than a silent fallback |
-| `max_turns` | 16 | the turn budget of an episode, the same one RL trains in |
-| `temperature`, `top_p` | 0.6, 0.95 | the decoding settings used with queries |
-| `max_new_tokens` | 2048 | per turn |
-| `concurrency`, `timeout` | 8, 300.0 | in-flight queries, and seconds per episode |
-
-### `agent.answer(question, *, case="", case_date="", options=None, task_name="") -> AnswerResult`
-
-Runs one episode and returns its outcome. `case` is the report narrative, if
-there is one. `case_date` is the rule of the episode. `options` makes it a
-multiple-choice assessment. `task_name` is recorded on the result and is never
-shown to the model.
-
-### `agent.stream(...) -> Iterator[TurnEvent]`
-
-The same episode, yielded turn by turn. Same arguments as `answer`.
-
-### `PVigil.map_to_option(result, options) -> str | None`
-
-Maps a prose answer onto a letter afterwards.
-
-### `AnswerResult`
-
-| field | |
-|---|---|
-| `answer` | the final answer, as written |
-| `option` | the chosen letter, when options were given |
-| `steps` | `list[ReasoningStep]`, the reasoning trace |
-| `actions` | every query the model issued, with its arguments |
-| `records` | every record the queries returned |
-| `cited` | every record identifier attached to any step, deduplicated |
-| `turns` | turns used |
-| `finished` | `False` when the turn limit was reached first |
-| `raw` | the unparsed episode |
-
-### `ReasoningStep`
-
-| field | |
-|---|---|
-| `text` | the step |
-| `records` | the identifiers attached to it |
-| `supported` | `False` when an identifier no query returned was attached; `None` when unchecked |
-
-### `TurnEvent`
-
-| field | |
-|---|---|
-| `turn`, `kind` | `kind` is `think`, `reasoning`, `query`, `records` or `answer` |
-| `text`, `action`, `arguments`, `records` | filled according to `kind` |
-
-Environment variables are listed in **[guide/configuration.md](guide/configuration.md)**.
-
 ## The rules of an episode
 
 Two rules bound every query, and neither is a search option the agent can set.
@@ -227,8 +167,10 @@ r = g_format · [ (α_c·s_correct + g_correct·g_valid·α_p·P − β_nr·s_nr
 with the weights the paper lists, in `PUBLISHED_WEIGHTS`. There is one set of
 weights and no switch to another.
 
-See **[guide/training.md](guide/training.md)** for what each stage does and
-**[guide/data.md](guide/data.md)** for what each step expects of its input.
+See **[guide/training.md](guide/training.md)** for what each stage does,
+**[guide/configuration.md](guide/configuration.md)** for every environment
+variable, and **[guide/data.md](guide/data.md)** for what each step expects of
+its input.
 
 ## Data
 
@@ -269,7 +211,7 @@ to anything the code can reach:
 | UMLS | licensed from the US National Library of Medicine |
 | Guideline full text | copyright of the issuing organization; not redistributable |
 | Drug labels, FAERS | public sources, queried live through their own APIs and subject to their terms |
-| Model weights | released separately, under their own terms |
+| Model weights | not released |
 
 PVigil is research software. It is not a medical device, it has no regulatory
 clearance, and it has not been validated for use in drug safety practice.

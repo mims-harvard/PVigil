@@ -10,7 +10,7 @@ page says what each step expects so you can supply your own.
 | The ICSR case corpus | private; not ours to release |
 | MedDRA and UMLS vocabularies | licensed; obtain from MSSO / NLM directly |
 | Clinical guideline full text (NCCN and others) | copyrighted; not redistributable |
-| Model checkpoints | released separately, not through this repository |
+| Model checkpoints | not released |
 
 The code reaches all of these through PVAtlas over HTTP, so the agent, the
 reward and the training loop can be read, modified and tested without any of
