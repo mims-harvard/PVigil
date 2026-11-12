@@ -11,7 +11,6 @@
 body{margin:0;font-family:Arial, Helvetica, sans-serif;color:#1A2430;background:#FFFFFF}
 a{color:#2E5E7E}a:hover{color:#1F4E6E}
 button{font-family:inherit}
-.pv-tabsel{display:none}
 .pv-narrowonly{display:none}
 .pv-mobfig{display:none}
 @keyframes pvglow{0%{box-shadow:0 0 0 0 rgba(203,120,147,0.6)}100%{box-shadow:0 0 0 20px rgba(203,120,147,0)}}
@@ -79,7 +78,7 @@ svg .gd,svg .gv,svg .gh,svg .gs,svg .gc{transform-box:fill-box}
 @media (max-width: 1000px){.pv-body{grid-template-columns:1fr !important}}
 @media (max-width: 1200px){.pv-vtab{min-height:40px !important;padding:0 14px 0 10px !important;font-size:14px !important;gap:8px !important}}@media (max-width: 760px){.pv-body{display:flex !important;flex-direction:column;gap:18px}.pv-body > div:first-child{order:2}aside{display:contents !important}aside > div:nth-child(1){order:1}aside > div:nth-child(2){order:3;padding-left:0 !important;border-left:0 !important;padding-top:14px;border-top:1px solid #E6EBF0}.pv-dc{width:100% !important;max-width:100% !important;margin:0 !important}.pv-dc-act{width:100% !important;margin:0 !important}.pv-dc-act > svg{position:absolute !important;left:-10000px !important;top:0 !important;width:1100px !important;height:406px !important}.pv-mobfig{display:block}.pv-mobpane{display:block;width:100%;height:auto;margin:0 0 16px;overflow:hidden}.pv-mobpane:last-child{max-width:190px;margin-left:auto;margin-right:auto}.pv-vtab{min-height:32px !important;padding:0 10px 0 8px !important;font-size:12.5px !important;gap:6px !important}.pv-vtab svg{width:14px !important;height:14px !important}}
 @media (prefers-reduced-motion: reduce){.pv-glow{animation:none}.gd,.gs,.gv,.gh,.gc,.gt,.gl,.gp,.pv-dot{transition:none !important}}
-@media (max-width: 760px){.pv-stage{transform-origin:top left}.pv-bignum{font-size:38px !important}.pv-wideonly{display:none !important}.pv-narrowonly{display:block !important}}@media (max-width: 744px){:root{--s1100:0.58}}@media (max-width: 700px){:root{--s1100:0.49}}@media (max-width: 600px){:root{--s1100:0.41}}@media (max-width: 520px){:root{--s1100:0.36}}@media (max-width: 460px){:root{--s1100:0.31}}@media (max-width: 400px){:root{--s1100:0.27}}@media (max-width: 360px){:root{--s1100:0.23}}@media (max-width: 320px){:root{--s1100:0.21}}@media (max-width: 760px){h1{font-size:22px !important;line-height:1.2 !important}h2{font-size:18px !important;line-height:1.25 !important}h3{font-size:15.5px !important}[style*="font-size: 30px"]{font-size:24px !important}[style*="font-size: 20px"]{font-size:15.5px !important}[style*="font-size: 19px"]{font-size:15px !important}[style*="font-size: 18px"]{font-size:14.5px !important}[style*="font-size: 17px"]{font-size:14px !important}[style*="font-size: 16px"]{font-size:13.5px !important}[style*="font-size: 15px"]{font-size:13px !important}.pv-bignum{font-size:30px !important}.pv-vtab{min-height:32px !important;padding:0 10px 0 8px !important;font-size:12.5px !important;gap:6px !important}.pv-stage-1100{display:none !important}}@media (max-width: 760px){.pv-tabsel{display:block;width:100%;box-sizing:border-box;margin:0 0 14px;min-height:40px;padding:0 34px 0 12px;font:inherit;font-size:14.5px;font-weight:bold;color:#1A2430;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231F4E6E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1.5px solid #E7B9C8;border-radius:999px;-webkit-appearance:none;appearance:none}.pv-tabsel + *{display:none !important}}</style>
+@media (max-width: 760px){.pv-stage{transform-origin:top left}.pv-bignum{font-size:38px !important}.pv-wideonly{display:none !important}.pv-narrowonly{display:block !important}}@media (max-width: 744px){:root{--s1100:0.58}}@media (max-width: 700px){:root{--s1100:0.49}}@media (max-width: 600px){:root{--s1100:0.41}}@media (max-width: 520px){:root{--s1100:0.36}}@media (max-width: 460px){:root{--s1100:0.31}}@media (max-width: 400px){:root{--s1100:0.27}}@media (max-width: 360px){:root{--s1100:0.23}}@media (max-width: 320px){:root{--s1100:0.21}}@media (max-width: 760px){h1{font-size:22px !important;line-height:1.2 !important}h2{font-size:18px !important;line-height:1.25 !important}h3{font-size:15.5px !important}[style*="font-size: 30px"]{font-size:24px !important}[style*="font-size: 20px"]{font-size:15.5px !important}[style*="font-size: 19px"]{font-size:15px !important}[style*="font-size: 18px"]{font-size:14.5px !important}[style*="font-size: 17px"]{font-size:14px !important}[style*="font-size: 16px"]{font-size:13.5px !important}[style*="font-size: 15px"]{font-size:13px !important}.pv-bignum{font-size:30px !important}.pv-vtab{min-height:32px !important;padding:0 10px 0 8px !important;font-size:12.5px !important;gap:6px !important}.pv-stage-1100{display:none !important}}</style>
 
 <style>
 .pvnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid #E1E7ED;font-family:Arial,Helvetica,sans-serif}
@@ -737,46 +736,5 @@ class Component extends DCLogic {
 mountDC(Component, 'root', 'tpl');
 </script>
 
-<script>
-/* On a phone the five view tabs take three lines. This mirrors them into one
-   select and clicks the matching tab, so the state still lives in the
-   component and nothing about the desktop layout changes. */
-(function () {
-  function tabs() { return [].slice.call(document.querySelectorAll('.pv-vtab')); }
-  function sync() {
-    var t = tabs();
-    if (!t.length) return;
-    var bar = t[0].parentElement, sel = document.querySelector('.pv-tabsel');
-    if (!sel || sel.nextElementSibling !== bar) {
-      if (sel) sel.remove();
-      sel = document.createElement('select');
-      sel.className = 'pv-tabsel';
-      sel.setAttribute('aria-label', 'Choose what to break the results down by');
-      sel.addEventListener('change', function () {
-        var b = tabs()[sel.selectedIndex];
-        if (b) b.click();
-      });
-      bar.parentElement.insertBefore(sel, bar);
-    }
-    var want = t.map(function (b) { return b.textContent.trim(); }).join('\u0001');
-    if (sel.__labels !== want) {
-      sel.innerHTML = '';
-      t.forEach(function (b) {
-        var o = document.createElement('option');
-        o.textContent = b.textContent.trim();
-        sel.appendChild(o);
-      });
-      sel.__labels = want;
-    }
-    var on = t.findIndex ? t.findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; })
-                         : -1;
-    if (on >= 0 && sel.selectedIndex !== on) sel.selectedIndex = on;
-  }
-  var root = document.getElementById('root');
-  if (!root) return;
-  sync();
-  new MutationObserver(function () { sync(); }).observe(root, { childList: true, subtree: true });
-})();
-</script>
 </body>
 </html>
