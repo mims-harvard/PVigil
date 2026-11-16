@@ -1,56 +1,41 @@
 # PVigil
 
-**An AI agent for assessing case safety reports worldwide.**
+**An AI agent for assessing case safety reports worldwide**
 
-[![Website](https://img.shields.io/badge/website-PVigil-1F4E6E)](https://mims-harvard.github.io/PVigil/)
-[![Environment](https://img.shields.io/badge/environment-PVAtlas-2E5E7E)](https://github.com/mims-harvard/PVAtlas)
-[![Python](https://img.shields.io/badge/python-3.9%2B-3776AB)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-6B8E2A)](LICENSE)
+[![Website](https://img.shields.io/badge/Website-PVigil-2ea44f)](https://mims-harvard.github.io/PVigil/)
+[![Arxiv](https://img.shields.io/badge/Arxiv-paper-red)](#)
+[![Code](https://img.shields.io/badge/Code-PVigil-8B5CF6)](https://github.com/mims-harvard/PVigil)
+[![PVAtlas](https://img.shields.io/badge/Environment-PVAtlas-0EA5E9)](https://github.com/mims-harvard/PVAtlas)
 
-A case safety report is filed somewhere in the world and arrives carrying one
-assessment task, drawn from 21 activities across the pharmacovigilance
-workflow. PVigil queries [PVAtlas](https://github.com/mims-harvard/PVAtlas) —
-case safety reports, guidelines, drug labels, drug safety associations, MedDRA
-terms and drug pharmacology — under the two rules of that episode, the region
-of the case and its date. It writes each reasoning step with the record that
-supports it, so a safety expert can check the steps rather than only the answer.
+Drug safety review is reading under a deadline: a case arrives, and someone has to decide whether
+the reaction is listed on the label, whether the case is serious, whether it must be reported
+within fifteen days, and whether the records settle the question at all. PVigil does that as an
+agent. It queries [PVAtlas](https://github.com/mims-harvard/PVAtlas) for guidelines, labels,
+earlier reports and MedDRA terms, attaches to each reasoning step the record that supports it,
+and leaves the case open when the records cannot decide it.
 
-This repository holds the agent, the reward, the tool layer and the training
-pipeline. Results are in the paper.
-
-## Demo
-
-<p align="center">
-  <img src="docs/assets/assess.gif" width="900"
-       alt="One case assessed in PVAtlas: a report filed in the United States arrives with a signal-validation task, PVigil issues a drug-label query and then a FAERS query, receives only the records the date and region of the case allow, writes reasoning steps that each cite the record they rest on, answers, and hands the answer to a safety expert.">
-</p>
-
-<p align="center"><sub>One case, start to finish. Run it yourself on the
-<a href="https://mims-harvard.github.io/PVigil/">project site</a>.</sub></p>
+---
 
 ## Installation
 
 ```bash
-git clone https://github.com/mims-harvard/PVigil.git
-cd PVigil
-pip install -e .                  # agent, reward, tools
-pip install -e ".[train,eval]"    # + verl, torch, ray for training
+pip install "git+https://github.com/mims-harvard/PVigil.git"
 ```
 
-PVigil acts in PVAtlas and cannot retrieve anything without it. Set one up from
-the [PVAtlas repository](https://github.com/mims-harvard/PVAtlas), serve a
-checkpoint with vLLM, then:
+For training and the reward verifiers:
 
 ```bash
-cp .env.template .env     # fill in PVATLAS_BASE_URL and PVIGIL_API_BASE
-make smoke                # imports, nine query actions, prompt lock, date rule
+pip install "pvigil[train] @ git+https://github.com/mims-harvard/PVigil.git"
 ```
+
+PVigil answers through PVAtlas, so a PVAtlas server has to be reachable. See
+[its README](https://github.com/mims-harvard/PVAtlas) for how to stand one up.
 
 ## Quick start
 
 ### Ask a question
 
-No options, no fixed format. PVigil queries PVAtlas and answers in prose.
+No options and no fixed format. PVigil queries PVAtlas and answers in prose.
 
 ```python
 from pvigil.inference import PVigil
@@ -65,9 +50,8 @@ print(result.answer)
 
 ### Assess a case
 
-Give it the report and the date it was received. The date is the rule of the
-episode: every query then returns only records that existed when the case
-arrived.
+Give it the report and the date it was received. That date is the rule of the episode: every
+query then returns only the records that existed when the case arrived.
 
 ```python
 result = agent.answer(
@@ -78,24 +62,25 @@ result = agent.answer(
 
 print(result.answer)
 for step in result.steps:
-    mark = "" if step.supported is not False else "  <- cites a record no query returned"
-    print("-", step.text, step.records, mark)
+    flag = "" if step.supported is not False else "   <- cites a record no query returned"
+    print(f"  {step.text}")
+    print(f"      {step.records}{flag}")
 ```
 
-`result.steps` is the trace, not a log: each step with the records attached to
-it, and `supported`, which is `False` when a step cites a record no query in
-that episode returned. That is the check a safety expert makes first.
+`result.steps` is the trace, not a log: each step with the records attached to it, and
+`supported`, which is `False` when a step cites a record no query in that episode returned. That
+is the check a safety expert makes first.
 
 ### Watch it work
 
 ```python
 for ev in agent.stream(question, case=case, case_date="2021-03-04"):
     if ev.kind == "query":
-        print(f"turn {ev.turn}: {ev.action}({ev.arguments})")
+        print(f"  turn {ev.turn}: {ev.action}({ev.arguments})")
     elif ev.kind == "records":
-        print(f"turn {ev.turn}: {len(ev.records)} records returned")
+        print(f"  turn {ev.turn}: {len(ev.records)} records returned")
     elif ev.kind == "reasoning":
-        print(f"turn {ev.turn}: {ev.text}")
+        print(f"  turn {ev.turn}: {ev.text}")
 ```
 
 ### Multiple choice
@@ -110,8 +95,8 @@ result = agent.answer(
 result.option      # "A" / "B" / "C", or None when the model did not commit
 ```
 
-An answer already written in prose can be mapped to options afterwards, which
-keeps the assessment free of the options while it is being made:
+An answer written in prose can be mapped to options afterwards, which keeps the assessment free
+of the options while it is being made:
 
 ```python
 PVigil.map_to_option(result, ["Expected", "Unexpected", "Cannot be determined"])
@@ -126,101 +111,124 @@ pvigil --model <ckpt> --case case.txt --case-date 2021-03-04 \
 pvigil --model <ckpt> --json "..."      # the whole result, including the trace
 ```
 
+## API reference
+
+### `PVigil`
+
+| method | purpose |
+| --- | --- |
+| `answer(question, …)` | run one episode and return an `AnswerResult` |
+| `stream(question, …)` | the same episode, yielding events as they happen |
+| `map_to_option(result, options)` | map a prose answer onto a set of options |
+
+### `AnswerResult`
+
+| field | description |
+| --- | --- |
+| `answer` | the assessment, in prose |
+| `option` | the chosen option, or `None` when the model did not commit |
+| `steps` | the reasoning steps, each with its attached records |
+| `records` | every record any query returned in the episode |
+| `queries` | the actions taken, in order |
+
+### `Step`
+
+| field | description |
+| --- | --- |
+| `text` | the reasoning step |
+| `records` | the reference identifiers attached to it |
+| `supported` | `False` when a record was not returned by any query this episode |
+
 ## The rules of an episode
 
-Two rules bound every query, and neither is a search option the agent can set.
+Two rules hold for every query, and PVAtlas applies both — PVigil passes neither.
 
-**Date.** `case_date` is the date the report was received. Every query then
-returns only records dated before it: FAERS reports by receipt date, drug
-labels by effective date. Without it the agent may cite a label revision that
-did not exist when the case arrived. Left empty, the date is read from the case
-text if it states one; if it does not, the episode runs ungated and the loop
-says so once per run.
+**Date.** No query returns a record dated after the case. A label revised in 2023 is not
+available for a case received in March 2021, and neither are the reports received since.
 
-**Region.** When the case states its country, a guideline query returns that
-region's guidelines together with the international ones from ICH, CIOMS and
-WHO. A regional filter never removes the international standards.
+**Region.** A guideline query keeps the guidelines of the region of the case together with the
+ones tagged global, which come from ICH, CIOMS and WHO. The local rules are added; the
+international ones are never removed.
 
-The date rule is implemented here, in the released environment. It was not in
-the tool layer the reported checkpoint was trained and evaluated against — see
-[guide/data.md](guide/data.md).
+An assessment justified by a label revision published after the case reads as well-grounded.
+That is the way of being wrong that is hardest to see, which is why the rule sits in the
+environment and not in the prompt.
+
+## Evaluation
+
+PVBench holds 27,216 assessment tasks built from case safety reports received between 2020 and
+2022, covering 21 activities across case management, medical review, signal management and risk
+management. Every model that can call tools is evaluated in the same agent loop with the same
+nine actions.
+
+| | PV Operations | PV Sciences |
+| --- | --- | --- |
+| **PVigil-8B** | **81.1** | **85.1** |
+| GPT-5.4 | 71.3 | 77.0 |
+| Qwen3.5-122B | 65.8 | 70.5 |
+| Qwen3-8B (the backbone) | 49.1 | 60.5 |
+
+Macro-averaged accuracy over the activities in each group. The per-activity figures, the results
+by continent and by patient population, and the citation measures are on the
+[website](https://mims-harvard.github.io/PVigil/).
 
 ## Training
 
+| stage | what it does |
+| --- | --- |
+| SFT | teaches the format: when to query, what to attach to a step, how to answer |
+| RL | teaches the substance, with GRPO against the verifiers in `src/pvigil/reward/` |
+
 ```bash
-scripts/prepare_data.sh sft  &&  scripts/train_sft.sh      # format
-scripts/prepare_data.sh rl   &&  scripts/train_rl.sh       # GRPO in PVAtlas
-scripts/run_eval.sh --hf_id <ckpt> --model_key pvigil --questions bench.jsonl
+bash scripts/sft.sh    configs/sft/qwen3_8b.yaml
+bash scripts/grpo.sh   configs/rl/grpo.yaml
 ```
 
-Evaluation runs the same agent loop as training, from the same module: the
-model chooses every action itself and nothing retrieves on its behalf. Extra
-arguments pass through to hydra, so any config value can be overridden on the
-command line.
+The reward is a weighted mean of eight verifier scores, each in `[0, 1]`: five check that a
+record supports the step it is attached to, two check that the trace leads to the answer, and one
+checks the queries. `src/pvigil/reward/reward.py` holds the weights, and they are the ones
+reported in the paper.
 
-`reward/reward.py` computes the published reward,
+## Repository layout
 
-```
-r = g_format · [ (α_c·s_correct + g_correct·g_valid·α_p·P − β_nr·s_nr) · Q ] − γ_L·L
-```
+| path | what is in it |
+| --- | --- |
+| `src/pvigil/inference/` | the agent loop, the client and the CLI |
+| `src/pvigil/reward/` | the eight verifiers and their weights |
+| `src/pvigil/train/` | the SFT and GRPO entry points |
+| `configs/` | the training configurations |
+| `scripts/` | the launchers |
+| `guide/` | the written guide to the agent, the reward and the episode rules |
+| `docs/` | the project website |
 
-with the weights the paper lists, in `PUBLISHED_WEIGHTS`. There is one set of
-weights and no switch to another.
+## Data and weights
 
-See **[guide/training.md](guide/training.md)** for what each stage does,
-**[guide/configuration.md](guide/configuration.md)** for every environment
-variable, and **[guide/data.md](guide/data.md)** for what each step expects of
-its input.
-
-## Data
-
-No data ships with this repository. The case safety report corpus is private;
-MedDRA and UMLS are licensed; guideline full text is copyrighted. The code
-reaches all of them through PVAtlas over HTTP, so the agent, the reward and the
-training loop can be read, modified and tested without any of them. What you
-cannot do without them is reproduce the paper's numbers.
-See **[guide/data.md](guide/data.md)**.
+PVBench is built from a case safety report database held under a data use agreement, so neither
+the database nor the benchmark is in this repository. MedDRA and UMLS are licensed from the MSSO
+and the NLM. Model weights are not released.
 
 ## Citation
 
 ```bibtex
-@article{su_pvigil,
+@article{su2026pvigil,
   title   = {An AI agent for assessing case safety reports worldwide},
-  author  = {Su, Xiaorui and Dai, Michelle and Painter, Jeffery L. and Jin, Ying and Powell, Gregory E. and Ramcharran, Darmendra and Kara, Vijay and Bate, Andrew and Zitnik, Marinka},
-  year    = {2026},
-  note    = {Preprint. Venue and identifiers to be added on publication.}
+  author  = {Su, Xiaorui and Dai, Michelle and Painter, Jeffery L. and Jin, Ying
+             and Powell, Gregory E. and Ramcharran, Darmendra and Kara, Vijay
+             and Bate, Andrew and Zitnik, Marinka},
+  journal = {arXiv preprint},
+  year    = {2026}
 }
 ```
 
 ## License
 
-The code in this repository is released under the **MIT License**, Copyright
-(c) 2026 Zitnik Lab, Harvard Medical School. The full text is in
-[LICENSE](LICENSE). In short: you may use, copy, modify, merge, publish,
-distribute, sublicense and sell copies of the software, provided the copyright
-notice and the permission notice are included in all copies or substantial
-portions of it. The software is provided "as is", without warranty of any kind.
+MIT, Copyright © 2026 Zitnik Lab, Harvard Medical School.
 
-The MIT License covers this source code and nothing else. It grants no rights
-to anything the code can reach:
-
-| | |
-|---|---|
-| Case safety reports | private, held under a data use agreement, not distributed here |
-| MedDRA | licensed from the MSSO; obtain your own licence |
-| UMLS | licensed from the US National Library of Medicine |
-| Guideline full text | copyright of the issuing organization; not redistributable |
-| Drug labels, FAERS | public sources, queried live through their own APIs and subject to their terms |
-| Model weights | not released |
-
-PVigil is research software. It is not a medical device, it has no regulatory
-clearance, and it has not been validated for use in drug safety practice.
+PVigil is research software. It is not a medical device, it has no regulatory clearance, and it
+has not been validated for use in drug safety practice. Nothing it produces is a regulatory
+submission or a clinical decision.
 
 ## Acknowledgements
 
-PVigil is trained with [verl](https://github.com/volcengine/verl) and built on
-[Qwen3](https://github.com/QwenLM/Qwen3). Retrieval in PVAtlas uses
-[MedCPT](https://github.com/ncbi/MedCPT) and [FAISS](https://github.com/facebookresearch/faiss).
-The environment reads from openFDA, DailyMed, RxNorm, UMLS and MedDRA, and from
-the guidelines of the organizations listed in the paper. We thank the
-maintainers of these resources.
+Guidance comes from ICH, CIOMS, WHO and the national regulators that publish it. The backbone is
+Qwen3-8B. Training uses verl for GRPO, and retrieval in PVAtlas uses MedCPT and FAISS.
