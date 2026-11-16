@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use PVigil, PVAtlas or PVBench, please cite our paper."
+title: "PVigil: an AI agent for assessing case safety reports worldwide"
+abstract: >-
+  A case safety report arrives carrying one assessment task, drawn from 21
+  activities across the pharmacovigilance workflow. PVigil queries PVAtlas
+  under the two rules of that episode, the region of the case and its date,
+  and writes each reasoning step with the record that supports it.
+type: software
+license: MIT
+repository-code: "https://github.com/mims-harvard/PVigil"
+url: "https://mims-harvard.github.io/PVigil/"
+authors:
+  - family-names: Su
+    given-names: Xiaorui
+  - family-names: Zitnik
+    given-names: Marinka
+keywords:
+  - pharmacovigilance
+  - drug safety
+  - LLM agent
+  - reinforcement learning
+  - evidence grounding
+preferred-citation:
+  type: article
+  title: "An AI agent for assessing case safety reports worldwide"
+  year: 2026
+  notes: "Preprint. Venue and identifiers to be added on publication."
+  authors:
+    - family-names: Su
+      given-names: Xiaorui
+    - family-names: Dai
+      given-names: Michelle
+    - family-names: Painter
+      given-names: Jeffery L.
+    - family-names: Jin
+      given-names: Ying
+    - family-names: Powell
+      given-names: Gregory E.
+    - family-names: Ramcharran
+      given-names: Darmendra
+    - family-names: Kara
+      given-names: Vijay
+    - family-names: Bate
+      given-names: Andrew
+    - family-names: Zitnik
+      given-names: Marinka
