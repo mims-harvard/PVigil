@@ -5,15 +5,46 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pvigil"
 version = "0.1.0"
-description = "An evidence-grounded agent for pharmacovigilance assessment"
+description = "An AI agent for assessing case safety reports worldwide, with every reasoning step tied to the record that supports it"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
-classifiers = [
-    "Programming Language :: Python :: 3",
-    "Intended Audience :: Science/Research",
-    "Topic :: Scientific/Engineering :: Bio-Informatics",
+authors = [
+    { name = "Xiaorui Su" },
+    { name = "Marinka Zitnik" },
 ]
+maintainers = [{ name = "Zitnik Lab, Harvard Medical School" }]
+keywords = [
+    "pharmacovigilance", "drug safety", "adverse drug reaction", "ICSR",
+    "causality assessment", "signal detection", "expedited reporting",
+    "MedDRA", "FAERS", "clinical guidelines",
+    "LLM agent", "tool use", "retrieval augmented generation",
+    "reinforcement learning", "GRPO", "evidence grounding",
+    "large language models",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+[project.urls]
+Homepage        = "https://mims-harvard.github.io/PVigil/"
+Repository      = "https://github.com/mims-harvard/PVigil"
+Documentation   = "https://github.com/mims-harvard/PVigil/tree/main/guide"
+Issues          = "https://github.com/mims-harvard/PVigil/issues"
+"The environment" = "https://github.com/mims-harvard/PVAtlas"
+"Zitnik Lab"    = "https://zitniklab.hms.harvard.edu"
 
 # Deliberately small. The agent, the reward and the tools need only these; the
 # training stack (verl, torch, ray, sglang/vllm) is an extra because it pins
