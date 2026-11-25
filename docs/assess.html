@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How PVigil assesses a case in PVAtlas</title>
-<meta name="description" content="PVigil is an AI agent trained in a global drug safety environment that assesses case safety reports from around the world, with each step open to review by a safety expert.">
+<meta name="description" content="PVigil is an AI agent with verifiable reasoning for global drug safety. It learns in PVAtlas, an environment of drug safety practice, and attaches to each reasoning step the records that support it, so that a safety expert can check each step.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg width='26' height='28' viewBox='-13 -15 30 32' aria-hidden='true'%3E%3Cpath d='M0 -13 L11 -9 L11 1 Q11 9 0 14 Q-11 9 -11 1 L-11 -9 Z' fill='%23FFFFFF' stroke='%232E5E7E' stroke-width='1.2' stroke-linejoin='round'%3E%3C/path%3E%3Cpath d='M-8 1 L-4.5 1 L-2.5 -5 L0.5 5 L2.5 -1 L7.5 -1' fill='none' stroke='%232E5E7E' stroke-width='0.95' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3Ccircle cx='10.5' cy='10.5' r='5.2' fill='%23FFFFFF' stroke='%232E5E7E' stroke-width='0.85'%3E%3C/circle%3E%3Cpath d='M8 10.6 L9.9 12.4 L13.1 8.5' fill='none' stroke='%23C2607E' stroke-width='1.05' stroke-linecap='round' stroke-linejoin='round'%3E%3C/path%3E%3C/svg%3E">
 
 <style>
@@ -44,7 +44,7 @@ button{font-family:inherit}
   <div style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 40px; display: flex; flex-direction: column; gap: 22px">
     <div style="display: flex; flex-direction: column; gap: 10px; max-width: 900px">
       <h1 style="margin: 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12; color: #1A2430">How PVigil assesses a case in PVAtlas</h1>
-      <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #33424F">Cases arrive from different countries. For each one, PVigil queries PVAtlas, the date and region of the case decide which records come back, and every reasoning step cites the record it rests on.</p>
+      <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #33424F">Cases arrive from different countries. For each one, PVigil queries PVAtlas, the date and region of the case decide which records come back, and PVigil attaches to every reasoning step the record that supports it.</p>
     </div>
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; box-sizing: border-box; padding: 12px 14px 12px 12px; background: #FFFFFF; border: 1px solid #E1E7ED; border-radius: 16px; box-shadow: 0 6px 20px rgba(26, 36, 48, 0.05)">
       <div role="group" aria-label="Mode" style="display: inline-flex; padding: 4px; gap: 4px; background: #F1F4F7; border-radius: 999px">
@@ -75,7 +75,7 @@ button{font-family:inherit}
   </div>
 
   <div id="pvf1wrap" style="position: relative; width: 100%; max-width: 1280px; margin: 24px auto 0; box-sizing: border-box; aspect-ratio: 1280 / 1440; overflow: hidden">
-    <div role="img" aria-label="Animated version of Figure 1a. A case safety report from the United States arrives. PVigil sends queries to PVAtlas, the rules of the case filter the records by date and region, the allowed records come back as observations, each reasoning step cites a record, verifiers check the steps during training, and the final answer goes to a safety expert for review." style="position: absolute; left: 0; top: 0; width: 1280px; height: 1440px; transform-origin: 0 0; transform: {{sceneScale}}">
+    <div role="img" aria-label="Animated version of Figure 1a. An ICSR from the United States arrives. PVigil sends queries to PVAtlas, the rules of the case filter the records by date and region, the allowed records come back as observations, each reasoning step attaches a record, verifiers check the steps during training, and the final answer goes to a safety expert for review." style="position: absolute; left: 0; top: 0; width: 1280px; height: 1440px; transform-origin: 0 0; transform: {{sceneScale}}">
 
 
 
@@ -110,7 +110,7 @@ button{font-family:inherit}
       </div>
 
       <div aria-hidden="true" style="position: absolute; left: 76px; top: 410px; display: flex; flex-direction: column; gap: 5px; background: rgba(255,255,255,0.85); padding: 8px 10px">
-        <span style="font-size: 13px; color: #1A2430">Case safety reports</span>
+        <span style="font-size: 13px; color: #1A2430">ICSRs</span>
         <div style="display: flex">
           <span style="width: 22px; height: 10px; background: #F3F2EF"></span><span style="width: 22px; height: 10px; background: #EEF5FA"></span><span style="width: 22px; height: 10px; background: #DDEAF3"></span><span style="width: 22px; height: 10px; background: #C7DBEA"></span><span style="width: 22px; height: 10px; background: #AFCAE0"></span><span style="width: 22px; height: 10px; background: #95B7D3"></span><span style="width: 22px; height: 10px; background: #7BA3C5"></span>
         </div>
@@ -152,7 +152,7 @@ button{font-family:inherit}
       <span aria-hidden="true" style="position: absolute; left: 500px; top: 1376px; font-size: 13px; color: #33424F">review</span>
 
       <div style="position: absolute; left: 60px; top: 552px; width: 1160px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; border-top: 1px solid #D5DEE6; padding-top: 14px">
-        <div style="{{cnt0}}"><span style="font-size: 20px; font-weight: bold; color: #1F4E6E">over 1.1 million</span><span style="font-size: 13px; color: #33424F">case safety reports</span></div>
+        <div style="{{cnt0}}"><span style="font-size: 20px; font-weight: bold; color: #1F4E6E">over 1.1 million</span><span style="font-size: 13px; color: #33424F">ICSRs</span></div>
         <div style="{{cnt1}}"><span style="font-size: 20px; font-weight: bold; color: #1F4E6E">4,078</span><span style="font-size: 13px; color: #33424F">guidelines from 19 organizations</span></div>
         <div style="{{cnt2}}"><span style="font-size: 20px; font-weight: bold; color: #1F4E6E">91,317</span><span style="font-size: 13px; color: #33424F">MedDRA terms</span></div>
         <div style="{{cnt3}}"><span style="font-size: 20px; font-weight: bold; color: #1F4E6E">1,255,810</span><span style="font-size: 13px; color: #33424F">drug safety associations</span></div>
@@ -160,7 +160,7 @@ button{font-family:inherit}
       </div>
 
       <div style="{{caseStyle}}">
-        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: bold; color: #1A2430">Case safety report</span><span style="font-size: 12px; color: #4A5A68">{{caseNote}}</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: bold; color: #1A2430">ICSR</span><span style="font-size: 12px; color: #4A5A68">{{caseNote}}</span></div>
         <div style="display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 10px; row-gap: 4px; font-size: 13px; line-height: 1.35; background: #F4F6F8; padding: 10px 12px">
           <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
             <span style="color: #4A5A68">{{r.k}}</span><span>{{r.v}}</span>
@@ -205,7 +205,7 @@ button{font-family:inherit}
         <svg width="66" height="70" viewBox="-13 -15 30 32" aria-hidden="true"><path d="M0 -13 L11 -9 L11 1 Q11 9 0 14 Q-11 9 -11 1 L-11 -9 Z" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="1.2" stroke-linejoin="round"></path><path d="M-8 1 L-4.5 1 L-2.5 -5 L0.5 5 L2.5 -1 L7.5 -1" fill="none" stroke="#2E5E7E" stroke-width="0.95" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="10.5" cy="10.5" r="5.2" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="0.85"></circle><path d="M8 10.6 L9.9 12.4 L13.1 8.5" fill="none" stroke="#C2607E" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"></path></svg>
         <span style="font-size: 18px; font-weight: bold; color: #1A2430">PVigil</span>
       </div>
-      <span aria-hidden="true" style="position: absolute; left: 470px; top: 1018px; width: 260px; text-align: center; font-size: 12px; color: #4A5A68">21 activities in four stages</span>
+      <span aria-hidden="true" style="position: absolute; left: 470px; top: 1018px; width: 260px; text-align: center; font-size: 12px; color: #4A5A68">21 tasks in four stages</span>
 
       <div style="{{obsStyle}}">
         <span style="font-size: 14px; font-weight: bold; color: #1A2430">Observation</span>
@@ -282,7 +282,7 @@ button{font-family:inherit}
             </sc-for>
           </div>
         </div>
-        <span style="font-size: 13px; color: #4A5A68">Response, each step cites a record</span>
+        <span style="font-size: 13px; color: #4A5A68">Response, each step attaches a record</span>
         <sc-for list="{{resp}}" as="r" hint-placeholder-count="3">
           <div style="{{r.style}}">
             <span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #1F4E6E; flex-shrink: 0"></span>
@@ -360,7 +360,7 @@ class Component extends DCLogic {
         removed: 'reports after the case date',
         rulesCall: ['Rules of the case: only US and international guidelines and earlier reports pass.', 'Rules of the case: reports received after the case date are removed.'],
         steps: [['The label lists hypersensitivity, including urticaria.', 'drug label, warnings'], ['FAERS shows urticaria with a positive signal (PRR 3.22).', 'FAERS'], ['Frequent reporting does not make a labeled reaction new.', 'drug label, warnings']],
-        stepCall: ['Each reasoning step cites the record it rests on.', 'The second step cites FAERS, queried only up to the case date.', 'The third step reuses a record that PVigil already has.'] },
+        stepCall: ['Each reasoning step attaches the record that supports it.', 'The second step attaches FAERS counts, queried only up to the case date.', 'The third step reuses a record that PVigil already has.'] },
       { country: 'Japan', note: 'Illustrative case', dot: [1090, 228], allowed: 4, region: 'Japanese and international guidelines', taskIdx: 10, task: 'drug interaction',
         fly: 'simvastatin, rhabdomyolysis',
         rows: [['Report', 'spontaneous, Japan'], ['Patient', '64 years, male'], ['Suspect drug', 'simvastatin 20 mg daily, for 3 years'], ['Other drugs', 'clarithromycin from day 0, metformin, amlodipine'], ['Reaction', 'rhabdomyolysis, acute kidney injury'], ['Onset', 'day 6'], ['Action taken', 'simvastatin withdrawn, recovered']],
@@ -372,7 +372,7 @@ class Component extends DCLogic {
         removed: 'reports after the case date',
         rulesCall: ['Rules of the case: only Japanese and international guidelines and earlier reports pass.', 'Rules of the case: reports received after the case date are removed.'],
         steps: [['The label contraindicates simvastatin with strong CYP3A4 inhibitors.', 'drug label, contraindications'], ['Earlier reports describe rhabdomyolysis after clarithromycin was added.', 'earlier reports'], ['Clarithromycin is one of the strong CYP3A4 inhibitors that the label names.', 'drug label, contraindications']],
-        stepCall: ['Each reasoning step cites the record it rests on.', 'Only reports received before this case support the second step.', 'The third step reuses a record that PVigil already has.'] },
+        stepCall: ['Each reasoning step attaches the record that supports it.', 'Only reports received before this case support the second step.', 'The third step reuses a record that PVigil already has.'] },
       { country: 'Germany', note: 'Illustrative case', dot: [652, 168], allowed: 1, region: 'EU and international guidelines', taskIdx: 14, task: 'pregnancy safety',
         fly: 'valproate, exposure in pregnancy',
         rows: [['Report', 'spontaneous, Germany'], ['Patient', '29 years, female, pregnant'], ['Suspect drug', 'valproate, for epilepsy'], ['Reaction', 'exposure during pregnancy'], ['Onset', 'week 10 of pregnancy'], ['Other drugs', 'folic acid'], ['Action taken', 'referred to a specialist']],
@@ -384,7 +384,7 @@ class Component extends DCLogic {
         removed: 'guidelines of other regions',
         rulesCall: ['Rules of the case: only EU and international guidelines and earlier reports pass.', 'Rules of the case: guidelines of other regions are removed.'],
         steps: [['The SmPC warns of serious harm to the unborn child.', 'SmPC, warnings'], ['EMA guidance asks for follow up of the pregnancy outcome.', 'EMA GVP, pregnancy'], ['No outcome is reported yet, so the case stays open for follow up.', 'EMA GVP, pregnancy']],
-        stepCall: ['Each reasoning step cites the record it rests on.', 'The guideline comes from the region of the case.', 'PVigil keeps the case open until the outcome is known.'] }
+        stepCall: ['Each reasoning step attaches the record that supports it.', 'The guideline comes from the region of the case.', 'PVigil keeps the case open until the outcome is known.'] }
     ];
     var C = CASES[this.state.n];
     var AR = {
@@ -496,10 +496,10 @@ class Component extends DCLogic {
     var thinking = t0 >= 12 && t < 78;
 
     var CALL = [
-      [0, 6, 'A new case safety report arrives from ' + C.country + '.', Math.min(C.dot[0] + 20, 860), C.dot[1] + 24],
+      [0, 6, 'A new ICSR arrives from ' + C.country + '.', Math.min(C.dot[0] + 20, 860), C.dot[1] + 24],
       [B + 9, B + 14, L >= 0 ? C.rulesCall[L] : '', 860, 1000],
-      [34, 38, train ? 'Verifiers check that the cited record was returned and supports the step.' : C.stepCall[0], 860, 1000],
-      [61, 65, train ? 'Verifiers check that the cited record was returned and supports the step.' : C.stepCall[1], 860, 1000],
+      [34, 38, train ? 'Verifiers check that the attached record was returned and supports the step.' : C.stepCall[0], 860, 1000],
+      [61, 65, train ? 'Verifiers check that the attached record was returned and supports the step.' : C.stepCall[1], 860, 1000],
       [68, 72, C.stepCall[2], 860, 1000],
       [79, 90, train ? 'The reward combines a correct answer with verified steps. Verifiers are used only in training.' : 'A safety expert reviews the answer, step by step.', 860, 1000]
     ];

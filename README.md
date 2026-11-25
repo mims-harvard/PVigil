@@ -1,18 +1,18 @@
 # PVigil
 
-**An AI agent for assessing case safety reports worldwide**
+**An AI agent with verifiable reasoning for global drug safety**
 
 [![Website](https://img.shields.io/badge/Website-PVigil-2ea44f)](https://mims-harvard.github.io/PVigil/)
 [![Arxiv](https://img.shields.io/badge/Arxiv-paper-red)](#)
 [![Code](https://img.shields.io/badge/Code-PVigil-8B5CF6)](https://github.com/mims-harvard/PVigil)
 [![PVAtlas](https://img.shields.io/badge/Environment-PVAtlas-0EA5E9)](https://github.com/mims-harvard/PVAtlas)
 
-Drug safety review is reading under a deadline: a case arrives, and someone has to decide whether
-the reaction is listed on the label, whether the case is serious, whether it must be reported
-within fifteen days, and whether the records settle the question at all. PVigil does that as an
-agent. It queries [PVAtlas](https://github.com/mims-harvard/PVAtlas) for guidelines, labels,
-earlier reports and MedDRA terms, attaches to each reasoning step the record that supports it,
-and leaves the case open when the records cannot decide it.
+PVigil is an AI agent with verifiable reasoning for drug safety. It assesses individual case
+safety reports (ICSRs) in [PVAtlas](https://github.com/mims-harvard/PVAtlas), an environment of
+drug safety practice. In each turn, PVigil writes a reasoning step, attaches the records that
+support it and takes one action, either one of nine query actions, such as a search for prior
+cases, a drug label or a guideline, or the final answer. PVigil gives an answer or keeps the case
+open for a safety expert when the returned records are insufficient to decide the case.
 
 ---
 
@@ -50,8 +50,8 @@ print(result.answer)
 
 ### Assess a case
 
-Give it the report and the date it was received. That date is the rule of the episode: every
-query then returns only the records that existed when the case arrived.
+Give PVigil the case and the date on which it was received. Every query then returns only the
+records dated before the case.
 
 ```python
 result = agent.answer(
@@ -62,14 +62,14 @@ result = agent.answer(
 
 print(result.answer)
 for step in result.steps:
-    flag = "" if step.supported is not False else "   <- cites a record no query returned"
+    flag = "" if step.supported is not False else "   <- attaches a record that no query returned"
     print(f"  {step.text}")
     print(f"      {step.records}{flag}")
 ```
 
-`result.steps` is the trace, not a log: each step with the records attached to it, and
-`supported`, which is `False` when a step cites a record no query in that episode returned. That
-is the check a safety expert makes first.
+`result.steps` is the reasoning trace. Each step comes with the records attached to it and with
+`supported`, which is `False` when a step attaches a record that no query in that episode
+returned. This is the first check of the verifiers.
 
 ### Watch it work
 
@@ -141,77 +141,79 @@ pvigil --model <ckpt> --json "..."      # the whole result, including the trace
 
 ## The rules of an episode
 
-Two rules hold for every query, and PVAtlas applies both — PVigil passes neither.
+PVAtlas answers each query under rules set by the date and the region of the case.
 
-**Date.** No query returns a record dated after the case. A label revised in 2023 is not
-available for a case received in March 2021, and neither are the reports received since.
+**Date.** Each query returns only the records dated before the case. A drug label revised in 2023
+is not returned for a case received in March 2021, and neither are the cases received later.
 
-**Region.** A guideline query keeps the guidelines of the region of the case together with the
-ones tagged global, which come from ICH, CIOMS and WHO. The local rules are added; the
-international ones are never removed.
+**Region.** PVigil passes the region of the case with each guideline query. The query returns the
+guidelines of that region together with the global guidelines of ICH, CIOMS and WHO. When a case
+does not state its country, the query searches all guidelines.
 
-An assessment justified by a label revision published after the case reads as well-grounded.
-That is the way of being wrong that is hardest to see, which is why the rule sits in the
-environment and not in the prompt.
+Under these rules, PVigil sees only the records that a safety expert in the region of the case
+could consult at the date of the case, in training and in evaluation.
 
 ## Evaluation
 
-PVBench holds 27,216 assessment tasks built from case safety reports received between 2020 and
-2022, covering 21 activities across case management, medical review, signal management and risk
-management. Every model that can call tools is evaluated in the same agent loop with the same
-nine actions.
+PVBench comprises 27,216 assessment tasks from ICSRs received from 2020 to 2022, after all cases
+used in training. The assessment tasks belong to 21 tasks, 7 operational and 14 scientific, in
+the four stages of case management, medical review, signal management and risk management. All
+models with an interface for function calls acted in PVAtlas with the same nine query actions
+and the same agent loop as PVigil.
 
-| | PV Operations | PV Sciences |
+| | Operational tasks | Scientific tasks |
 | --- | --- | --- |
-| **PVigil-8B** | **81.1** | **85.1** |
-| GPT-5.4 | 71.3 | 77.0 |
-| Qwen3.5-122B | 65.8 | 70.5 |
-| Qwen3-8B (the backbone) | 49.1 | 60.5 |
+| **PVigil** | **81.1** | **85.1** |
+| GPT-5.4 | 71.6 | 77.1 |
+| Qwen3.5-122B | 66.0 | 70.5 |
+| Qwen3-8B (the base model) | 49.1 | 60.5 |
 
-Macro-averaged accuracy over the activities in each group. The per-activity figures, the results
-by continent and by patient population, and the citation measures are on the
-[website](https://mims-harvard.github.io/PVigil/).
+The values are mean accuracies over the tasks of each group. The accuracy on each task, the
+results by continent and by patient population at high risk, and the citation measures are on
+the [website](https://mims-harvard.github.io/PVigil/).
 
 ## Training
 
 | stage | what it does |
 | --- | --- |
-| SFT | teaches the format: when to query, what to attach to a step, how to answer |
-| RL | teaches the substance, with GRPO against the verifiers in `src/pvigil/reward/` |
+| SFT | PVigil learns how to act in PVAtlas, that is, to query records, write reasoning steps, attach records and give an answer |
+| RL | PVigil learns which records to query and how to draw conclusions from the returned records, by GRPO with the verifiers in `src/pvigil/reward/` |
 
 ```bash
-bash scripts/sft.sh    configs/sft/qwen3_8b.yaml
-bash scripts/grpo.sh   configs/rl/grpo.yaml
+bash scripts/train_sft.sh
+bash scripts/train_rl.sh
 ```
 
-The reward is a weighted mean of eight verifier scores, each in `[0, 1]`: five check that a
-record supports the step it is attached to, two check that the trace leads to the answer, and one
-checks the queries. `src/pvigil/reward/reward.py` holds the weights, and they are the ones
-reported in the paper.
+The reward has two parts, one for a correct final answer and one from the verifiers for the
+reasoning steps. The second part is the weighted mean of eight verifier scores, each in `[0, 1]`.
+Five scores check whether the attached records support the reasoning steps, two check how much
+of the reasoning trace leads to the answer and one checks the queries. `src/pvigil/reward/reward.py`
+holds the weights, which are the ones reported in the paper.
 
 ## Repository layout
 
 | path | what is in it |
 | --- | --- |
 | `src/pvigil/inference/` | the agent loop, the client and the CLI |
-| `src/pvigil/reward/` | the eight verifiers and their weights |
-| `src/pvigil/train/` | the SFT and GRPO entry points |
+| `src/pvigil/reward/` | the eight verifier scores and their weights |
+| `src/pvigil/data/` | the scripts that build the SFT and RL datasets |
 | `configs/` | the training configurations |
-| `scripts/` | the launchers |
-| `guide/` | the written guide to the agent, the reward and the episode rules |
+| `scripts/` | the scripts for data preparation, SFT, RL and evaluation |
+| `guide/` | the written guide to configuration, data and training |
 | `docs/` | the project website |
 
 ## Data and weights
 
-PVBench is built from a case safety report database held under a data use agreement, so neither
-the database nor the benchmark is in this repository. MedDRA and UMLS are licensed from the MSSO
-and the NLM. Model weights are not released.
+The ICSRs were obtained from a marketing authorization holder under a data use agreement and are
+not publicly available. PVBench is built from these ICSRs and is not publicly available. MedDRA
+and UMLS are available under license from the MSSO and the NLM. Model weights are not released
+because the model was trained on confidential case reports.
 
 ## Citation
 
 ```bibtex
 @article{su2026pvigil,
-  title   = {An AI agent for assessing case safety reports worldwide},
+  title   = {An AI agent with verifiable reasoning for global drug safety},
   author  = {Su, Xiaorui and Dai, Michelle and Painter, Jeffery L. and Jin, Ying
              and Powell, Gregory E. and Ramcharran, Darmendra and Kara, Vijay
              and Bate, Andrew and Zitnik, Marinka},
@@ -230,5 +232,5 @@ submission or a clinical decision.
 
 ## Acknowledgements
 
-Guidance comes from ICH, CIOMS, WHO and the national regulators that publish it. The backbone is
-Qwen3-8B. Training uses verl for GRPO, and retrieval in PVAtlas uses MedCPT and FAISS.
+The guidelines come from ICH, CIOMS, WHO and the regional and national organizations that
+publish them. The base model is Qwen3-8B. Training uses verl for GRPO, and retrieval in PVAtlas uses MedCPT and FAISS.
