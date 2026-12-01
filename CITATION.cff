@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use PVigil, PVAtlas or PVBench, please cite our paper."
-title: "PVigil: an AI agent with verifiable reasoning for global drug safety"
+title: "PVigil: an AI agent with verifiable reasoning for global monitoring of drug safety"
 abstract: >-
   PVigil is an AI agent with verifiable reasoning for drug safety. Each
   episode begins with one individual case safety report (ICSR) and one of 21
@@ -24,7 +24,7 @@ keywords:
   - verifiable reasoning
 preferred-citation:
   type: article
-  title: "An AI agent with verifiable reasoning for global drug safety"
+  title: "An AI agent with verifiable reasoning for global monitoring of drug safety"
   year: 2026
   notes: "Preprint. Venue and identifiers to be added on publication."
   authors:

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pvigil"
 version = "0.1.0"
-description = "An AI agent for assessing case safety reports worldwide, with every reasoning step tied to the record that supports it"
+description = "An AI agent with verifiable reasoning for global monitoring of drug safety, with every reasoning step tied to the record that supports it"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }

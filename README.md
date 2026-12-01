@@ -1,6 +1,6 @@
 # PVigil
 
-**An AI agent with verifiable reasoning for global drug safety**
+**An AI agent with verifiable reasoning for global monitoring of drug safety**
 
 [![Website](https://img.shields.io/badge/Website-PVigil-2ea44f)](https://mims-harvard.github.io/PVigil/)
 [![Arxiv](https://img.shields.io/badge/Arxiv-paper-red)](#)
@@ -213,7 +213,7 @@ because the model was trained on confidential case reports.
 
 ```bibtex
 @article{su2026pvigil,
-  title   = {An AI agent with verifiable reasoning for global drug safety},
+  title   = {An AI agent with verifiable reasoning for global monitoring of drug safety},
   author  = {Su, Xiaorui and Dai, Michelle and Painter, Jeffery L. and Jin, Ying
              and Powell, Gregory E. and Ramcharran, Darmendra and Kara, Vijay
              and Bate, Andrew and Zitnik, Marinka},
