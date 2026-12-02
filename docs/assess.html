@@ -147,7 +147,7 @@ button{font-family:inherit}
       <span aria-hidden="true" style="position: absolute; left: 1015px; top: 680px; font-size: 13px; color: #33424F; background: #FFFFFF; padding: 1px 4px">query</span>
       <span aria-hidden="true" style="position: absolute; left: 1100px; top: 680px; font-size: 13px; color: #33424F; background: #FFFFFF; padding: 1px 4px">all records</span>
       <span aria-hidden="true" style="position: absolute; left: 738px; top: 838px; font-size: 13px; color: #33424F">action</span>
-      <span aria-hidden="true" style="position: absolute; left: 715px; top: 768px; font-size: 13px; color: #33424F">observation</span>
+      <span aria-hidden="true" style="position: absolute; left: 700px; top: 768px; z-index: 2; font-size: 12px; color: #33424F; background: #FFFFFF; padding: 0 2px">observation</span>
       <span aria-hidden="true" style="position: absolute; left: 722px; top: 932px; font-size: 13px; color: #5E4E80">reward</span>
       <span aria-hidden="true" style="position: absolute; left: 500px; top: 1376px; font-size: 13px; color: #33424F">review</span>
 
@@ -161,7 +161,7 @@ button{font-family:inherit}
 
       <div style="{{caseStyle}}">
         <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: bold; color: #1A2430">ICSR</span><span style="font-size: 12px; color: #4A5A68">{{caseNote}}</span></div>
-        <div style="display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 10px; row-gap: 4px; font-size: 13px; line-height: 1.35; background: #F4F6F8; padding: 10px 12px">
+        <div style="display: grid; grid-template-columns: 86px minmax(0, 1fr); column-gap: 10px; row-gap: 3px; font-size: 12px; line-height: 1.35; background: #F4F6F8; padding: 8px 12px">
           <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
             <span style="color: #4A5A68">{{r.k}}</span><span>{{r.v}}</span>
           </sc-for>
@@ -309,6 +309,7 @@ button{font-family:inherit}
       <span aria-hidden="true" style="{{packetStyle}}"></span>
     </div>
   </div>
+  <p style="margin: 10px auto 0; max-width: 1280px; box-sizing: border-box; padding: 0 40px; font-size: 13px; line-height: 1.5; color: #6B7A88">The three cases shown here are fictitious examples, simplified for illustration. They are not real patients and do not describe the safety of any real medicine.</p>
 </div>
 </template>
 <footer class="pvfoot"><div class="pvfoot-in">PVigil is an academic research project &copy; 2026 Zitnik Lab &middot; Harvard Medical School</div></footer>
@@ -349,19 +350,19 @@ class Component extends DCLogic {
 
     var MANY = [[300, 220], [616, 164], [667, 182], [1098, 224], [460, 403], [1130, 470], [1004, 216]];
     var CASES = [
-      { country: 'the United States', note: 'Case of Fig. 1', dot: [218, 206], allowed: 2, region: 'US and international guidelines', taskIdx: 16, task: 'signal validation',
-        fly: 'mepolizumab, urticaria',
-        rows: [['Report', 'spontaneous, United States'], ['Patient', '31 years, female'], ['Suspect drug', 'mepolizumab, first dose day 0'], ['Reaction', 'urticaria, facial and tongue swelling, difficulty breathing'], ['Onset', 'day 1'], ['Treatment', 'salbutamol, diphenhydramine, prednisone'], ['Action taken', 'mepolizumab discontinued']],
+      { country: 'the United States', note: 'Fictitious example', dot: [218, 206], allowed: 2, region: 'US and international guidelines', taskIdx: 16, task: 'signal validation',
+        fly: 'omalizumab, urticaria',
+        rows: [['Report', 'spontaneous, United States'], ['Patient', '31 years, female'], ['Suspect drug', 'omalizumab, first dose day 0'], ['Reaction', 'urticaria, facial and tongue swelling, difficulty breathing'], ['Onset', 'day 1'], ['Treatment', 'salbutamol, diphenhydramine, prednisone'], ['Action taken', 'omalizumab discontinued']],
         question: 'Which conclusion is most appropriate for this drug and event at this stage?',
-        opts: ['A  validated new safety signal', 'B  interaction with salbutamol', 'C  class-related background event', 'D  known risk, routine aggregate monitoring', 'E  indeterminate, causality not established'], ans: 3,
+        opts: ['A  new safety signal, assess further', 'B  interaction with salbutamol', 'C  event related to underlying disease', 'D  known risk, routine aggregate monitoring', 'E  indeterminate, causality not established'], ans: 3,
         answer: 'Answer D, known risk, routine aggregate monitoring',
-        Q: [ { q: 'drug_label(mepolizumab)', rec: 'drug label, warnings', tag: 'US drug label of mepolizumab', hits: [[300, 220]], cnt: 4 },
-             { q: 'faers_signal(mepolizumab, urticaria)', rec: 'FAERS', tag: 'FAERS reports of mepolizumab and urticaria', hits: MANY, cnt: 0 } ],
+        Q: [ { q: 'drug_label(omalizumab)', rec: 'drug label, warnings', tag: 'US drug label of omalizumab', hits: [[300, 220]], cnt: 4 },
+             { q: 'faers_signal(omalizumab, urticaria)', rec: 'FAERS', tag: 'FAERS reports of omalizumab and urticaria', hits: MANY, cnt: 0 } ],
         removed: 'reports after the case date',
         rulesCall: ['Rules of the case: only US and international guidelines and earlier reports pass.', 'Rules of the case: reports received after the case date are removed.'],
-        steps: [['The label lists hypersensitivity, including urticaria.', 'drug label, warnings'], ['FAERS shows urticaria with a positive signal (PRR 3.22).', 'FAERS'], ['Frequent reporting does not make a labeled reaction new.', 'drug label, warnings']],
+        steps: [['The label lists hypersensitivity, including urticaria.', 'drug label, warnings'], ['FAERS shows urticaria with a positive signal (PRR 3.22).', 'FAERS'], ['The severity is within the labeled warning, so it is not new.', 'drug label, warnings']],
         stepCall: ['Each reasoning step attaches the record that supports it.', 'The second step attaches FAERS counts, queried only up to the case date.', 'The third step reuses a record that PVigil already has.'] },
-      { country: 'Japan', note: 'Illustrative case', dot: [1090, 228], allowed: 4, region: 'Japanese and international guidelines', taskIdx: 10, task: 'drug interaction',
+      { country: 'Japan', note: 'Fictitious example', dot: [1090, 228], allowed: 4, region: 'Japanese and international guidelines', taskIdx: 10, task: 'drug interaction',
         fly: 'simvastatin, rhabdomyolysis',
         rows: [['Report', 'spontaneous, Japan'], ['Patient', '64 years, male'], ['Suspect drug', 'simvastatin 20 mg daily, for 3 years'], ['Other drugs', 'clarithromycin from day 0, metformin, amlodipine'], ['Reaction', 'rhabdomyolysis, acute kidney injury'], ['Onset', 'day 6'], ['Action taken', 'simvastatin withdrawn, recovered']],
         question: 'Which explanation best fits this event?',
@@ -373,7 +374,7 @@ class Component extends DCLogic {
         rulesCall: ['Rules of the case: only Japanese and international guidelines and earlier reports pass.', 'Rules of the case: reports received after the case date are removed.'],
         steps: [['The label contraindicates simvastatin with strong CYP3A4 inhibitors.', 'drug label, contraindications'], ['Earlier reports describe rhabdomyolysis after clarithromycin was added.', 'earlier reports'], ['Clarithromycin is one of the strong CYP3A4 inhibitors that the label names.', 'drug label, contraindications']],
         stepCall: ['Each reasoning step attaches the record that supports it.', 'Only reports received before this case support the second step.', 'The third step reuses a record that PVigil already has.'] },
-      { country: 'Germany', note: 'Illustrative case', dot: [652, 168], allowed: 1, region: 'EU and international guidelines', taskIdx: 14, task: 'pregnancy safety',
+      { country: 'Germany', note: 'Fictitious example', dot: [652, 168], allowed: 1, region: 'EU and international guidelines', taskIdx: 14, task: 'pregnancy safety',
         fly: 'valproate, exposure in pregnancy',
         rows: [['Report', 'spontaneous, Germany'], ['Patient', '29 years, female, pregnant'], ['Suspect drug', 'valproate, for epilepsy'], ['Reaction', 'exposure during pregnancy'], ['Onset', 'week 10 of pregnancy'], ['Other drugs', 'folic acid'], ['Action taken', 'referred to a specialist']],
         question: 'What is the most appropriate next step for this case?',
@@ -540,8 +541,8 @@ class Component extends DCLogic {
       dotClass: t < 8 ? 'pv-pulse' : 'pv-quiet',
       atlasStyle: 'position: absolute; left: 40px; top: 0px; width: 1200px; height: 652px; box-sizing: border-box; padding: 16px 20px; border: ' + (atlasOn ? '2px solid #1F4E6E' : '1px solid #C9D1D9') + '; transition: border-color 0.25s',
       cnt0: cnt(atlasOn && QUERIES[L].cnt === 0), cnt1: cnt(rulesOn || (atlasOn && QUERIES[L].cnt === 1)), cnt2: cnt(false), cnt3: cnt(false), cnt4: cnt(atlasOn && QUERIES[L].cnt === 4),
-      caseStyle: 'position: absolute; left: 40px; top: 700px; width: 360px; height: 400px; box-sizing: border-box; padding: 14px 16px; border: 1px solid ' + (t >= 7 ? '#E6C4D0' : '#D5DEE6') + '; background: #FFFFFF; display: flex; flex-direction: column; gap: 8px; opacity: ' + (t >= 7 ? 1 : 0.25) + '; transition: opacity 0.4s, border-color 0.4s',
-      opts: C.opts.map(function (o, k) { return { text: o, style: (answered && k === C.ans) ? 'color: #8E3654; font-weight: bold' : 'color: #33424F' }; }),
+      caseStyle: 'position: absolute; left: 40px; top: 700px; width: 360px; height: 400px; box-sizing: border-box; padding: 14px 16px; border: 1px solid ' + (t >= 7 ? '#E6C4D0' : '#D5DEE6') + '; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px; opacity: ' + (t >= 7 ? 1 : 0.25) + '; transition: opacity 0.4s, border-color 0.4s',
+      opts: C.opts.map(function (o, k) { return { text: o, style: 'color: #33424F' }; }),
       rows: C.rows.map(function (r) { return { k: r[0], v: r[1] }; }),
       task: C.task, question: C.question, caseNote: C.note, country: C.country, flyLine: C.fly,
       ruleRegion: C.region, removedText: C.removed, answerText: C.answer,
@@ -556,12 +557,12 @@ class Component extends DCLogic {
       actStyle: box(925, 740, 160, 170, actBusy || inR(73, 75), false, false),
       actIdle: !actBusy, actBusy: actBusy, actQuery: actQuery, actNote: actNote,
       finalStyle: 'margin-top: auto; align-self: center; font-size: 12px; padding: 4px 12px; border: 1px solid ' + (inR(73, 80) ? '#C2607E' : '#8FA6BE') + '; background: ' + (inR(73, 80) ? '#F7E1E8' : '#FFFFFF') + '; color: ' + (inR(73, 80) ? '#8E3654' : '#33424F'),
-      rulesStyle: box(1120, 740, 120, 230, rulesOn, false, false),
+      rulesStyle: box(1120, 740, 140, 230, rulesOn, false, false),
       rule1: rule1, rule2: rule2, showRemoved: L === 1 && t >= B + 9 && t <= B + 19,
       verStyle: box(770, 890, 120, 76, verOn, true, !train),
       verText: verOn ? 'record returned, supports the step' : 'training only',
       resp: resp,
-      answerStyle: 'font-size: 14px; padding: 7px 12px; border: 1px solid #C2607E; background: #F7E1E8; color: #8E3654; font-weight: bold; opacity: ' + (answered ? 1 : 0.12) + '; transition: opacity 0.4s',
+      answerStyle: 'visibility: hidden; font-size: 14px; padding: 7px 12px; border: 1px solid #C2607E; background: #F7E1E8; color: #8E3654; font-weight: bold; opacity: ' + (answered ? 1 : 0.12) + '; transition: opacity 0.4s',
       expertStyle: 'display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: ' + (reviewed ? '#1F4E6E' : '#9AA6B1') + '; font-weight: ' + (reviewed ? 'bold' : 'normal') + '; opacity: ' + (train ? 0.4 : 1) + '; transition: color 0.4s',
       modeA: { pressed: train ? 'false' : 'true', style: seg(!train), pick: function () { self.setState({ mode: 'assess', t: 0, n: 0, paused: false }); } },
       modeT: { pressed: train ? 'true' : 'false', style: seg(train), pick: function () { self.setState({ mode: 'train', t: 0, n: 0, paused: false }); } },
