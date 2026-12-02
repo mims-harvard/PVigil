@@ -233,4 +233,4 @@ submission or a clinical decision.
 ## Acknowledgements
 
 The guidelines come from ICH, CIOMS, WHO and the regional and national organizations that
-publish them. The base model is Qwen3-8B. Training uses verl for GRPO, and retrieval in PVAtlas uses MedCPT and FAISS.
+publish them. The base model is Qwen3-8B. Training uses verl for GRPO, and retrieval in PVAtlas uses MedCPT and FAISS. The drug safety graph in PVAtlas comes from OptimusKG, version 0.37.0.
