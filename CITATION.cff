@@ -23,10 +23,12 @@ keywords:
   - reinforcement learning
   - verifiable reasoning
 preferred-citation:
-  type: article
-  title: "An AI agent with verifiable reasoning for global monitoring of drug safety"
+  type: generic
+  title: "An AI Agent With Verifiable Reasoning for Global Monitoring of Drug Safety"
   year: 2026
-  notes: "Preprint. Venue and identifiers to be added on publication."
+  publisher:
+    name: "alphaXiv"
+  url: "https://www.alphaxiv.org/abs/2612.pvigil-verifiable-drug-safety-monitoring"
   authors:
     - family-names: Su
       given-names: Xiaorui

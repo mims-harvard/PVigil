@@ -35,7 +35,7 @@ body{margin:0;font-family:Arial, Helvetica, sans-serif;color:#1A2430;background:
       <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 12px; font-size: clamp(28px, 3.4vw, 40px); color: #1A2430"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="#1F4E6E"><path d="M4 11.5C4 7.9 6 5.3 9.5 4.5l.6 1.6C8 6.9 7 8.3 7 10h3v7H4zM13.5 11.5c0-3.6 2-6.2 5.5-7l.6 1.6c-2.1.8-3.1 2.2-3.1 3.9h3v7h-6z"></path></svg>Cite</h1>
       <button type="button" onClick="{{copyCite}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #1F4E6E; background: #FFFFFF; color: #1F4E6E; font-size: 15px; font-weight: bold; cursor: pointer">{{copyLabel}}</button>
     </div>
-    <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #33424F">If you use PVigil, PVAtlas or PVBench, please cite our paper. The full reference will be added when the preprint is posted.</p>
+    <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #33424F">If you use PVigil, PVAtlas or PVBench, please cite our paper.</p>
     <pre style="margin: 0; box-sizing: border-box; padding: 20px 22px; background: #FFFFFF; border: 1px solid #E1E7ED; border-radius: 12px; font-family: Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; color: #1A2430; white-space: pre-wrap; overflow-x: auto">{{bibtex}}</pre>
   </div>
 </div>
@@ -48,7 +48,7 @@ class Component extends DCLogic {
   constructor(props) { super(props); this.state = { copied: false }; }
   renderVals() {
     var self = this;
-    var bib = '@article{su2026pvigil,\n  title   = {An AI agent with verifiable reasoning for global monitoring of drug safety},\n  author  = {Su, Xiaorui and Dai, Michelle and Painter, Jeffery L. and Jin, Ying and Powell, Gregory E. and Ramcharran, Darmendra and Kara, Vijay and Bate, Andrew and Zitnik, Marinka},\n  journal = {Preprint},\n  year    = {2026}\n}';
+    var bib = '@misc{2612.pvigil-verifiable-drug-safety-monitoring,\n      title={An AI Agent With Verifiable Reasoning for Global Monitoring of Drug Safety},\n      author={Xiaorui Su and Michelle Dai and Jeffery L. Painter and Ying Jin and Gregory E. Powell and Darmendra Ramcharran and Vijay Kara and Andrew Bate and Marinka Zitnik},\n      year={2026},\n      publisher={alphaXiv},\n      url={https://www.alphaxiv.org/abs/2612.pvigil-verifiable-drug-safety-monitoring},\n}';
     return {
       bibtex: bib, copyLabel: this.state.copied ? 'Copied' : 'Copy BibTeX',
       copyCite: function () { try { navigator.clipboard.writeText(bib); } catch (e) {} self.setState({ copied: true }); setTimeout(function () { self.setState({ copied: false }); }, 1600); }

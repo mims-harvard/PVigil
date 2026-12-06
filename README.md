@@ -3,7 +3,7 @@
 **An AI agent with verifiable reasoning for global monitoring of drug safety**
 
 [![Website](https://img.shields.io/badge/Website-PVigil-2ea44f)](https://mims-harvard.github.io/PVigil/)
-[![Arxiv](https://img.shields.io/badge/Arxiv-paper-red)](#)
+[![alphaXiv](https://img.shields.io/badge/alphaXiv-paper-red)](https://www.alphaxiv.org/abs/2612.pvigil-verifiable-drug-safety-monitoring)
 [![Code](https://img.shields.io/badge/Code-PVigil-8B5CF6)](https://github.com/mims-harvard/PVigil)
 [![PVAtlas](https://img.shields.io/badge/Environment-PVAtlas-0EA5E9)](https://github.com/mims-harvard/PVAtlas)
 
@@ -212,13 +212,12 @@ because the model was trained on confidential case reports.
 ## Citation
 
 ```bibtex
-@article{su2026pvigil,
-  title   = {An AI agent with verifiable reasoning for global monitoring of drug safety},
-  author  = {Su, Xiaorui and Dai, Michelle and Painter, Jeffery L. and Jin, Ying
-             and Powell, Gregory E. and Ramcharran, Darmendra and Kara, Vijay
-             and Bate, Andrew and Zitnik, Marinka},
-  journal = {arXiv preprint},
-  year    = {2026}
+@misc{2612.pvigil-verifiable-drug-safety-monitoring,
+      title={An AI Agent With Verifiable Reasoning for Global Monitoring of Drug Safety},
+      author={Xiaorui Su and Michelle Dai and Jeffery L. Painter and Ying Jin and Gregory E. Powell and Darmendra Ramcharran and Vijay Kara and Andrew Bate and Marinka Zitnik},
+      year={2026},
+      publisher={alphaXiv},
+      url={https://www.alphaxiv.org/abs/2612.pvigil-verifiable-drug-safety-monitoring},
 }
 ```
 
