@@ -7,6 +7,11 @@
 [![Code](https://img.shields.io/badge/Code-PVigil-8B5CF6)](https://github.com/mims-harvard/PVigil)
 [![PVAtlas](https://img.shields.io/badge/Environment-PVAtlas-0EA5E9)](https://github.com/mims-harvard/PVAtlas)
 
+<p align="center">
+  <img src="docs/assets/how_pvigil_works.gif" alt="PVigil assesses one case safety report in PVAtlas" width="860">
+</p>
+<p align="center"><sub>PVigil assesses a fictitious case safety report in PVAtlas. The same animation is on the PVigil website.</sub></p>
+
 PVigil is an AI agent with verifiable reasoning for drug safety. It assesses individual case
 safety reports (ICSRs) in [PVAtlas](https://github.com/mims-harvard/PVAtlas), an environment of
 drug safety practice. In each turn, PVigil writes a reasoning step, attaches the records that
