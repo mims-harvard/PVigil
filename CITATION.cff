@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use PVigil, PVAtlas or PVBench, please cite our paper."
 title: "PVigil: an AI agent with verifiable reasoning for global monitoring of drug safety"
 abstract: >-
-  PVigil is an AI agent with verifiable reasoning for drug safety. Each
-  episode begins with one individual case safety report (ICSR) and one of 21
+  PVigil is an AI agent for global monitoring of drug safety that learns from
+  the verification of each of its reasoning steps. Each episode begins with one individual case safety report (ICSR) and one of 21
   assessment tasks. PVigil queries PVAtlas under rules set by the date and the
   region of the case and attaches to each reasoning step the records that
   support it.
