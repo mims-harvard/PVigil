@@ -57,7 +57,7 @@ button{font-family:inherit}
         </div>
         <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #F4F6F8; border: 1px solid #D5DEE6">
           <span style="font-size: 15px; font-weight: bold">Keep the good ones</span>
-          <span style="font-size: 14px; line-height: 1.45; color: #33424F">An episode is kept only if its answer is right, it made a query, an attached record supports a step and every source identifier is real.</span>
+          <span style="font-size: 14px; line-height: 1.45; color: #33424F">An episode is kept only if its answer is right, it made a query, a cited record supports a step and every source identifier is real.</span>
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #F4F6F8; border: 1px solid #D5DEE6">
           <span style="font-size: 15px; font-weight: bold">PVigil learns the turn format</span>
@@ -134,7 +134,7 @@ button{font-family:inherit}
       </div>
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; border-top: 1px solid #E6EBF0; padding-top: 14px">
-        <span style="font-size: 14px; line-height: 1.5; color: #33424F"><b style="color: #1A2430">Reward.</b> A format gate, a correct answer, and a process reward from the verifiers for steps whose attached records were returned and support them, minus a small length penalty.</span>
+        <span style="font-size: 14px; line-height: 1.5; color: #33424F"><b style="color: #1A2430">Reward.</b> A format gate, a correct answer, and a process reward from the verifiers for steps whose cited records were returned and support them, minus a small length penalty.</span>
         <span style="font-size: 14px; line-height: 1.5; color: #33424F"><b style="color: #1A2430">Correct comes first.</b> A wrong answer always earns less than a correct one, even with well supported steps. Keeping a case open counts as correct when the records cannot decide it.</span>
         <span style="font-size: 14px; line-height: 1.5; color: #33424F"><b style="color: #1A2430">Learning signal.</b> GRPO compares the 8 episodes of the same task. A group in which all episodes are right, or all wrong, teaches nothing, so tasks of middle difficulty are sampled most.</span>
       </div>
@@ -151,7 +151,7 @@ button{font-family:inherit}
       </div>
       <div style="display: flex; flex-direction: column; gap: 6px">
         <span style="font-size: 15px; font-weight: bold">Verifiers stay in training</span>
-        <span style="font-size: 15px; line-height: 1.5; color: #33424F">When PVigil assesses a new case, no verifier runs. A safety expert reviews its steps.</span>
+        <span style="font-size: 15px; line-height: 1.5; color: #33424F">At evaluation, PVigil acts in the same environment without the verifiers, and a safety expert can check each step against its cited records.</span>
       </div>
     </div>
     <span style="font-size: 13px; color: #4A5A68">Source: Methods and Extended Data Fig. 3 of the paper.</span>
@@ -218,7 +218,7 @@ class Component extends DCLogic {
     });
     var phase = t < 2 ? 'a task is drawn' : t < 9 ? '8 episodes run in PVAtlas' : t < 12 ? 'verifiers check each episode' : t < 15 ? 'rewards are compared with the group mean' : t < 19 ? 'better than average episodes are made more likely' : 'PVigil is updated';
     var CALL = [[2, 8, 'PVigil runs the same task 8 times. Each episode can query differently and reach a different answer.'],
-      [10, 11, 'Verifiers check whether each attached record was returned and supports its step.'],
+      [10, 11, 'Verifiers check whether each cited record was returned and supports its step.'],
       [14, 18, 'GRPO compares each reward with the mean of the group. Episodes above the mean are made more likely.'],
       [19, 21, 'PVigil is updated, and the KL penalty keeps it close to the reference model.']];
     var callout = '';

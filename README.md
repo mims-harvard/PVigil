@@ -15,10 +15,12 @@
 PVigil is an AI agent for global monitoring of drug safety that learns from the verification of
 each of its reasoning steps. It assesses individual case safety reports (ICSRs) by navigating
 [PVAtlas](https://github.com/mims-harvard/PVAtlas), a data environment of drug safety practice.
-In each turn, PVigil writes a reasoning step, attaches the records that
+In each turn, PVigil writes a reasoning step, cites the records that
 support it and takes one action, either one of nine query actions, such as a search for prior
 cases, a drug label or a guideline, or the final answer. PVigil gives an answer or keeps the case
 open for a safety expert when the returned records are insufficient to decide the case.
+
+PVigil is a research tool. Its use in regulatory or clinical decisions in drug safety requires further validation.
 
 ---
 

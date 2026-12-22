@@ -507,7 +507,7 @@ class Component extends DCLogic {
       })
     };
     var animCaption = S.tab === 0 ? 'A case received after training comes with a task. Each model answers, and the answer is checked against the correct answer.'
-      : S.tab === 1 ? (cite ? 'A judge model checks every reasoning step against its attached record.' : 'Some tasks can only be answered by keeping the case open for a safety expert.')
+      : S.tab === 1 ? (cite ? 'A judge model checks every reasoning step against its cited record.' : 'Some tasks can only be answered by keeping the case open for a safety expert.')
       : 'Reviewers compare two outputs without knowing which model wrote them.';
 
 
@@ -677,10 +677,10 @@ class Component extends DCLogic {
       ins.kicker = cr[0];
       ins.big = fmt(cr[2] * 100) + '%';
       ins.unit = 'citation support';
-      ins.text = cr[0] === 'PVigil' ? 'Share of reasoning steps whose claims are supported by their attached records. The next model, ' + bestSu[0] + ', reaches ' + fmt(bestSu[2] * 100) + '%.' : 'Share of reasoning steps whose claims are supported by their attached records. PVigil reaches 73.5%.';
+      ins.text = cr[0] === 'PVigil' ? 'Share of reasoning steps whose claims are supported by their cited records. The next model, ' + bestSu[0] + ', reaches ' + fmt(bestSu[2] * 100) + '%.' : 'Share of reasoning steps whose claims are supported by their cited records. PVigil reaches 73.5%.';
       ins.hasStats = true;
       ins.stats = [{ k: 'Citation validity', v: cr[1].toFixed(4), c: '#1A2430' }, { k: 'Citation support', v: cr[2].toFixed(4), c: '#1A2430' }, { k: 'Steps fully supported', v: fmt(cr[3][3]) + '%', c: ROSED }];
-      card = { title: 'Does each reasoning step rest on a record?', sub: 'Citation validity asks whether an attached record was returned in the same episode. Citation support asks whether the record supports the claim. Step support grades each reasoning step. Click a model.', note: 'Scored by a judge model on the responses of the models that act in PVAtlas and attach records.' };
+      card = { title: 'Does each reasoning step rest on a record?', sub: 'Citation validity asks whether a cited record was returned in the same episode. Citation support asks whether the record supports the claim. Step support grades each reasoning step. Click a model.', note: 'Scored by a judge model on the responses of the models that act in PVAtlas and attach records.' };
     } else if (id === 'open') {
       var KO = [
         ['3,169', 'tasks', 'Tasks in which leaving the case open for a safety expert is the correct answer.', [{ k: 'All tasks', v: '27,216' }, { k: 'Keep open offered as an option', v: '11,654' }, { k: 'Keep open is correct', v: '3,169' }]],
